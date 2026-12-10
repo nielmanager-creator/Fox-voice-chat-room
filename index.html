@@ -270,7 +270,7 @@
 
       <!-- Expandable Search Bar -->
       <div id="lobby-search-wrap" class="hidden mt-2">
-        <input id="lobby-search-input" type="text" placeholder="Search room name, ID, or agency..." class="w-full px-3 py-1.5 rounded-xl bg-white/90 text-xs text-gray-800 placeholder-gray-500 border border-amber-500/40 focus:outline-none" />
+        <input id="lobby-search-input" type="text" placeholder="Search user name, 6-digit ID, room, or role..." class="w-full px-3 py-1.5 rounded-xl bg-white/90 text-xs text-gray-800 placeholder-gray-500 border border-amber-500/40 focus:outline-none" />
       </div>
     </header>
 
@@ -312,15 +312,18 @@
           </button>
         </div>
 
-        <!-- Sub-filter Pills: Popular / New -->
-        <div class="flex items-center gap-2">
-          <button id="filter-popular-btn" class="px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-400 text-amber-950 text-[11px] font-black shadow-sm flex items-center gap-1 transition">
+        <!-- Sub-filter Pills: Popular / New / Users / Couple -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button id="filter-popular-btn" class="shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-400 text-amber-950 text-[11px] font-black shadow-sm flex items-center gap-1 transition">
             <span>🔥</span><span>Popular</span>
           </button>
-          <button id="filter-new-btn" class="px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm transition">
+          <button id="filter-new-btn" class="shrink-0 px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm transition">
             New
           </button>
-          <button id="filter-couple-btn" class="px-3 py-1 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-black shadow-sm flex items-center gap-1 transition">
+          <button id="filter-users-btn" class="shrink-0 px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm flex items-center gap-1 transition">
+            <span>👥</span><span>Users</span>
+          </button>
+          <button id="filter-couple-btn" class="shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[11px] font-black shadow-sm flex items-center gap-1 transition">
             <span>💕</span><span>Couple Rooms</span>
           </button>
         </div>
@@ -378,6 +381,9 @@
             </button>
           </div>
         </div>
+
+        <!-- Searchable All Users Directory -->
+        <div id="lobby-users-results" class="hidden space-y-2 pb-2"></div>
 
         <!-- 2-Column Room Cards Grid -->
         <div id="lobby-rooms-grid" class="grid grid-cols-2 gap-2.5 pb-2"></div>
@@ -2271,6 +2277,145 @@
 
   // --- LOBBY RENDERING ---
   let discoverFilter = "All";
+  let syncedBackendUsers = [];
+
+  function getAllVisibleUsers() {
+    const reg = loadAccountRegistry();
+    const rolesMap = (() => { try { return JSON.parse(localStorage.getItem("esm_user_roles") || "{}"); } catch (e) { return {}; } })();
+    const byId = new Map();
+
+    Object.values(reg || {}).forEach(acc => {
+      if (!acc || !acc.userId) return;
+      const uid = String(acc.userId);
+      const roles = Array.isArray(rolesMap[uid]) ? rolesMap[uid] : [];
+      byId.set(uid, {
+        userId: uid,
+        name: acc.name || "FOX User",
+        email: acc.email || "",
+        tag: acc.tag || "Member",
+        photo: acc.photo || "",
+        vipLevel: acc.vipLevel || 0,
+        level: acc.level || 0,
+        charm: acc.charm || 0,
+        fans: acc.fans || 0,
+        roles
+      });
+    });
+
+    if (profileState.userId && /^\d{6}$/.test(String(profileState.userId))) {
+      const uid = String(profileState.userId);
+      const existing = byId.get(uid) || {};
+      const roles = Array.isArray(rolesMap[uid]) ? rolesMap[uid] : (existing.roles || []);
+      byId.set(uid, {
+        ...existing,
+        userId: uid,
+        name: profileState.name || existing.name || "FOX User",
+        email: profileState.email || existing.email || "",
+        tag: profileState.tag || existing.tag || "Member",
+        photo: profileState.photo || existing.photo || "",
+        vipLevel: profileState.vipLevel || existing.vipLevel || 0,
+        level: profileState.level || existing.level || 0,
+        charm: Math.max(Number(profileState.charm || 0), Number(existing.charm || 0)),
+        fans: Math.max(Number(profileState.fans || 0), Number(existing.fans || 0)),
+        roles
+      });
+    }
+
+    (syncedBackendUsers || []).forEach(bu => {
+      if (!bu || !bu.userId) return;
+      const uid = String(bu.userId);
+      const existing = byId.get(uid) || {};
+      const mergedRoles = Array.from(new Set([...(existing.roles || []), ...(bu.roles || [])]));
+      byId.set(uid, {
+        ...existing,
+        ...bu,
+        userId: uid,
+        roles: mergedRoles
+      });
+    });
+
+    return Array.from(byId.values());
+  }
+
+  function renderLobbyUsers(query = "") {
+    const box = document.getElementById("lobby-users-results");
+    if (!box) return;
+    const q = (query || "").trim().toLowerCase();
+    const showDirectory = lobbySortMode === "users" || q.length > 0;
+    if (!showDirectory) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+
+    const users = getAllVisibleUsers().filter(u => {
+      if (!q) return true;
+      return (
+        (u.name || "").toLowerCase().includes(q) ||
+        (u.userId || "").toLowerCase().includes(q) ||
+        (u.email || "").toLowerCase().includes(q) ||
+        (u.tag || "").toLowerCase().includes(q) ||
+        (u.roles || []).join(" ").toLowerCase().includes(q)
+      );
+    });
+
+    box.classList.remove("hidden");
+    if (users.length === 0) {
+      box.innerHTML = `
+        <div class="rounded-2xl bg-white/90 border border-slate-200/80 p-4 text-center shadow-sm">
+          <div class="text-xs font-extrabold text-slate-800">No Matching Users Found</div>
+          <p class="text-[10px] text-slate-500 mt-0.5">Try searching by display name, 6-digit User ID, or role.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const headerLabel = lobbySortMode === "users"
+      ? `All Registered Users (${users.length})`
+      : `Matching Users (${users.length})`;
+
+    box.innerHTML = `
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[11px] font-black text-amber-200 drop-shadow uppercase tracking-wider">👥 ${headerLabel}</span>
+      </div>
+      <div class="space-y-2">
+        ${users.map(u => {
+          const userRoom = LOBBY_ROOMS.find(r => r.hostId === u.userId || (r.host && u.name && r.host.toLowerCase() === u.name.toLowerCase()));
+          const initials = escapeHtml((u.name || "FX").slice(0, 2).toUpperCase());
+          const roleBadges = (u.roles || []).map(role => `<span class="px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[8px] font-black">${escapeHtml(role)}</span>`).join("");
+          return `
+            <div class="rounded-2xl bg-white/95 border border-amber-200/80 p-2.5 flex items-center justify-between gap-2.5 shadow-sm">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden border-2 border-amber-300 shadow-sm">
+                  ${u.photo ? `<img src="${escapeHtml(u.photo)}" class="w-full h-full object-cover" alt="${escapeHtml(u.name)}" />` : initials}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(u.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-black">ID: ${escapeHtml(u.userId)}</span>
+                  </div>
+                  <div class="flex items-center gap-1 flex-wrap mt-0.5">
+                    <span class="text-[9px] font-bold text-slate-500">${escapeHtml(u.tag || "Member")}</span>
+                    ${roleBadges}
+                  </div>
+                  <div class="text-[9px] font-semibold text-amber-700 mt-0.5">💎 Charm ${Number(u.charm || 0).toLocaleString()} · Lv.${Number(u.level || 0)}</div>
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${userRoom
+                  ? `<button type="button" data-enter-room="${escapeHtml(userRoom.id)}" class="user-join-room-btn px-2.5 py-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[10px] font-black shadow active:scale-95 transition">Join Room ›</button>`
+                  : `<span class="px-2 py-1 rounded-full bg-slate-100 text-slate-400 text-[9px] font-bold">No live room</span>`}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    box.querySelectorAll(".user-join-room-btn").forEach(btn => {
+      btn.addEventListener("click", () => enterRoom(btn.dataset.enterRoom));
+    });
+  }
 
   function renderLobbyRooms() {
     const grid = document.getElementById("lobby-rooms-grid");
@@ -2280,14 +2425,28 @@
     grid.className = isDiscover ? "grid grid-cols-1 gap-2 pb-2" : "grid grid-cols-2 gap-2.5 pb-2";
 
     const q = seatState.searchQuery.trim().toLowerCase();
+    renderLobbyUsers(seatState.searchQuery);
+
+    const top3RowEl = document.getElementById("lobby-top3-row");
+    if (lobbySortMode === "users") {
+      if (top3RowEl) {
+        top3RowEl.innerHTML = "";
+        top3RowEl.classList.add("hidden");
+      }
+      grid.innerHTML = "";
+      grid.classList.add("hidden");
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+    grid.classList.remove("hidden");
+
     const filtered = LOBBY_ROOMS.filter(r => {
-      const matchSearch = !q || r.title.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.host.toLowerCase().includes(q);
+      const matchSearch = !q || (r.title || "").toLowerCase().includes(q) || (r.id || "").toLowerCase().includes(q) || (r.host || "").toLowerCase().includes(q) || (r.hostId || "").toLowerCase().includes(q);
       if (q) return matchSearch;
-      if (seatState.lobbyTab === "Mine") return r.id === "880001" || r.tab === "Mine";
+      if (seatState.lobbyTab === "Mine") return r.hostId === profileState.userId || r.tab === "Mine";
       return true;
     });
 
-    const top3RowEl = document.getElementById("lobby-top3-row");
     if (filtered.length === 0) {
       if (top3RowEl) {
         top3RowEl.innerHTML = "";
@@ -2639,18 +2798,29 @@
   });
 
   let lobbySortMode = "popular";
+  function updateLobbySubFilterUI(mode) {
+    lobbySortMode = mode;
+    const activeCls = "shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-400 text-amber-950 text-[11px] font-black shadow-sm flex items-center gap-1 transition";
+    const idleCls = "shrink-0 px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm flex items-center gap-1 transition";
+    const pBtn = document.getElementById("filter-popular-btn");
+    const nBtn = document.getElementById("filter-new-btn");
+    const uBtn = document.getElementById("filter-users-btn");
+    if (pBtn) pBtn.className = mode === "popular" ? activeCls : idleCls;
+    if (nBtn) nBtn.className = mode === "new" ? activeCls : idleCls;
+    if (uBtn) uBtn.className = mode === "users" ? activeCls : idleCls;
+  }
   document.getElementById("filter-popular-btn")?.addEventListener("click", () => {
-    lobbySortMode = "popular";
-    document.getElementById("filter-popular-btn").className = "px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-400 text-amber-950 text-[11px] font-black shadow-sm flex items-center gap-1 transition";
-    document.getElementById("filter-new-btn").className = "px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm transition";
-    LOBBY_ROOMS.sort((a, b) => Number(b.listeners) - Number(a.listeners));
+    updateLobbySubFilterUI("popular");
+    LOBBY_ROOMS.sort((a, b) => Number(b.listeners || 0) - Number(a.listeners || 0));
     renderLobbyRooms();
   });
   document.getElementById("filter-new-btn")?.addEventListener("click", () => {
-    lobbySortMode = "new";
-    document.getElementById("filter-new-btn").className = "px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-400 text-amber-950 text-[11px] font-black shadow-sm transition";
-    document.getElementById("filter-popular-btn").className = "px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm flex items-center gap-1 transition";
-    LOBBY_ROOMS.sort((a, b) => Number(b.id) - Number(a.id));
+    updateLobbySubFilterUI("new");
+    LOBBY_ROOMS.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+    renderLobbyRooms();
+  });
+  document.getElementById("filter-users-btn")?.addEventListener("click", () => {
+    updateLobbySubFilterUI("users");
     renderLobbyRooms();
   });
 
@@ -3601,25 +3771,6 @@
   }
 
   // --- LOBBY EVENTS ---
-  let lobbySubFilter = "popular";
-  const popBtn = document.getElementById("filter-popular-btn");
-  const newBtn = document.getElementById("filter-new-btn");
-  if (popBtn && newBtn) {
-    popBtn.addEventListener("click", () => {
-      lobbySubFilter = "popular";
-      popBtn.className = "px-3 py-1 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[11px] font-extrabold shadow-sm flex items-center gap-1 transition";
-      newBtn.className = "px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm transition";
-      LOBBY_ROOMS.sort((a, b) => (b.listeners || 0) - (a.listeners || 0));
-      renderLobbyRooms();
-    });
-    newBtn.addEventListener("click", () => {
-      lobbySubFilter = "new";
-      newBtn.className = "px-3 py-1 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[11px] font-extrabold shadow-sm transition";
-      popBtn.className = "px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-slate-700 text-[11px] font-bold shadow-sm flex items-center gap-1 transition";
-      LOBBY_ROOMS.reverse();
-      renderLobbyRooms();
-    });
-  }
 
   document.querySelectorAll(".lobby-tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -3855,28 +4006,47 @@
     const sub = document.getElementById("new-room-sub").value.trim() || "Welcome to my voice room!";
     if (!name) return;
     const id = String(Math.floor(1000000 + Math.random() * 9000000));
-    LOBBY_ROOMS.unshift({
+    const coverCopy = pendingRoomCover;
+    const newRoom = {
       id,
       title: name.toUpperCase(),
       subtitle: sub,
       host: profileState.name || "Host",
+      hostId: profileState.userId || "",
       listeners: 1,
       svip: "SVIP 1",
       svipClass: "svip-1",
       badgeColor: "bg-amber-500",
       artBg: "from-purple-900 via-fuchsia-800 to-amber-500",
       artEmoji: "🎙️",
-      cover: pendingRoomCover,
+      cover: coverCopy,
       tab: "Mine"
-    });
+    };
+    LOBBY_ROOMS.unshift(newRoom);
     saveUserRooms();
+    renderLobbyRooms();
+    if (getBackendUrl()) {
+      apiFetch("/api/rooms", {
+        method: "POST",
+        body: JSON.stringify({ title: name, subtitle: sub, cover: coverCopy })
+      }).then(res => {
+        if (res && res.room) {
+          const idx = LOBBY_ROOMS.findIndex(r => r.id === id);
+          if (idx !== -1) {
+            LOBBY_ROOMS[idx] = { ...newRoom, ...res.room };
+            saveUserRooms();
+            renderLobbyRooms();
+          }
+        }
+      }).catch(() => {});
+    }
     pendingRoomCover = "";
     document.getElementById("new-room-cover-preview").classList.add("hidden");
     document.getElementById("new-room-cover-placeholder").classList.remove("hidden");
     document.getElementById("new-room-name").value = "";
     document.getElementById("new-room-sub").value = "";
     document.getElementById("create-modal").classList.add("hidden");
-    enterRoom(id);
+    enterRoom(newRoom.id);
   });
 
   // --- ROOM EVENTS ---
@@ -4444,11 +4614,32 @@
   });
 
   // --- LOGIN / SPLASH INTERACTIONS ---
+  async function syncFeedAndUsersFromBackend() {
+    if (!getBackendUrl()) return;
+    try {
+      const [roomsRes, usersRes] = await Promise.all([
+        apiFetch("/api/rooms").catch(() => null),
+        apiFetch("/api/users").catch(() => null)
+      ]);
+      if (roomsRes && Array.isArray(roomsRes.rooms)) {
+        const seen = new Set(roomsRes.rooms.map(r => r.id));
+        const localOnly = LOBBY_ROOMS.filter(r => !seen.has(r.id));
+        LOBBY_ROOMS = [...roomsRes.rooms, ...localOnly];
+        saveUserRooms();
+      }
+      if (usersRes && Array.isArray(usersRes.users)) {
+        syncedBackendUsers = usersRes.users;
+      }
+      renderLobbyRooms();
+    } catch (e) {}
+  }
+
   function enterLobbyAfterAuth() {
     applyProfileUI();
     document.getElementById("login-shell").classList.add("hidden");
     document.getElementById("lobby-shell").classList.remove("hidden");
     renderLobbyRooms();
+    syncFeedAndUsersFromBackend();
   }
 
   document.getElementById("continue-google-btn")?.addEventListener("click", () => {
