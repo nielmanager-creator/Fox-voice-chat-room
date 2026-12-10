@@ -272,6 +272,40 @@ app.post("/api/me/profile", authMiddleware, (req, res) => {
   res.json({ user: sanitizeUser(req.user) });
 });
 
+// --- PUBLIC USERS DIRECTORY ---
+app.get("/api/users", (req, res) => {
+  const q = (req.query.q || "").trim().toLowerCase();
+  const rolesMap = db.userRoles || {};
+  const list = Object.values(db.users || {}).map(u => {
+    const roles = Array.isArray(rolesMap[u.userId]) ? rolesMap[u.userId] : [];
+    const room = (db.rooms || []).find(r => r.hostId === u.userId || (r.host && u.name && r.host.toLowerCase() === u.name.toLowerCase()));
+    return {
+      userId: u.userId,
+      name: u.name,
+      tag: u.tag || "Member",
+      photo: u.photo || "",
+      frame: u.frame || "",
+      vipLevel: u.vipLevel || 0,
+      level: u.level || 0,
+      charm: u.charm || 0,
+      fans: u.fans || 0,
+      roles,
+      roomId: room ? room.id : "",
+      roomTitle: room ? room.title : "",
+      createdAt: u.createdAt || 0
+    };
+  }).filter(u => {
+    if (!q) return true;
+    return (
+      (u.name || "").toLowerCase().includes(q) ||
+      (u.userId || "").toLowerCase().includes(q) ||
+      (u.tag || "").toLowerCase().includes(q) ||
+      (u.roles || []).join(" ").toLowerCase().includes(q)
+    );
+  });
+  res.json({ users: list });
+});
+
 // --- ROOMS ---
 app.get("/api/rooms", (req, res) => {
   res.json({ rooms: db.rooms });
