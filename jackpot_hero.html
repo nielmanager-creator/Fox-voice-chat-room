@@ -112,6 +112,9 @@
   </style>
 </head>
 <body>
+  <button id="jh-back-room-btn" class="hidden fixed top-2.5 left-2.5 z-[999] px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-cyan-400/60 text-white text-xs font-black shadow-lg backdrop-blur-md flex items-center gap-1">
+    <span>←</span><span>Back to Room</span>
+  </button>
 
 <div id="game-frame">
   <!-- BIG WIN OVERLAY -->
@@ -757,6 +760,21 @@
   renderHUD();
   buildRuleModal();
   if (window.lucide) lucide.createIcons();
+</script>
+
+<script>
+  (function() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const btn = document.getElementById("jh-back-room-btn");
+      if (btn && (params.get("from") === "room" || document.referrer.includes("Fox-voice-chat-room"))) {
+        btn.classList.remove("hidden");
+        btn.addEventListener("click", () => {
+          window.location.href = "./index.html?resumeRoom=1";
+        });
+      }
+    } catch (e) {}
+  })();
 </script>
 </body>
 </html>
