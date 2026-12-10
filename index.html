@@ -898,8 +898,8 @@
       </div>
       <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
         <div class="flex items-center gap-3 text-xs font-extrabold">
-          <button type="button" data-gift-tab="all" class="gift-tab-btn text-amber-300 border-b-2 border-amber-400 pb-1">Gifts</button>
-          <button type="button" data-gift-tab="lucky" class="gift-tab-btn text-slate-300 pb-1">🍀 Lucky Gifts</button>
+          <button type="button" data-gift-tab="all" class="gift-tab-btn text-amber-300 border-b-2 border-amber-400 pb-1">Gifts (70%)</button>
+          <button type="button" data-gift-tab="lucky" class="gift-tab-btn text-slate-300 pb-1">🍀 Lucky Gifts (5%)</button>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-[10px] text-purple-200/75">To: <strong id="gift-target-name" class="text-amber-300">Host</strong></span>
@@ -2445,9 +2445,10 @@
       seatState.coins -= cost;
       saveCoins();
       renderCoins();
-      seatState.chat.push({ sender: profileState.name, text: `Sent ${emoji} ${name} (🪙${cost}) to ${seatState.giftTargetName}!` });
+      const received = applyGiftShareToRecipient(seatState.giftTargetName, cost, false);
+      seatState.chat.push({ sender: profileState.name, text: `Sent ${emoji} ${name} (🪙${cost}) to ${seatState.giftTargetName} · +${received} Charm/Target (70% share)!` });
       renderChat();
-      logSeatEvent(`Sent ${emoji} ${name} (-🪙${cost})`);
+      logSeatEvent(`Sent ${emoji} ${name} (-🪙${cost}) · Recipient +${received}`);
     });
   });
 
@@ -3365,6 +3366,33 @@
     logSeatEvent(`${seatState.seats[pick].user.name} is speaking on Seat #${pick + 1}.`);
   }
 
+  const NORMAL_GIFT_SHARE = 0.70;
+  const LUCKY_GIFT_SHARE = 0.05;
+
+  function formatCharmValue(val) {
+    const n = Number(val) || 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  }
+
+  function applyGiftShareToRecipient(targetName, totalCoins, isLucky) {
+    const rate = isLucky ? LUCKY_GIFT_SHARE : NORMAL_GIFT_SHARE;
+    const received = Math.round(totalCoins * rate * 100) / 100;
+    const seat = seatState.seats.find(s => s.user && s.user.name === targetName) || seatState.seats.find(s => s.user);
+    if (seat && seat.user) {
+      seat.user.charmNum = (Number(seat.user.charmNum) || 0) + received;
+      seat.user.charm = formatCharmValue(seat.user.charmNum);
+      seat.user.giftsCount = (seat.user.giftsCount || 0) + 1;
+      renderSeatGrid();
+    }
+    if (targetName === profileState.name) {
+      const curCharm = Number(localStorage.getItem("esm_charm_points") || "0") + received;
+      try { localStorage.setItem("esm_charm_points", String(curCharm)); } catch (e) {}
+    }
+    return received;
+  }
+
   function sendGift(giftId, qty = 1) {
     const gift = GIFTS.find(g => g.id === giftId);
     if (!gift) return;
@@ -3394,13 +3422,15 @@
     renderCoins();
     document.getElementById("gift-modal").classList.add("hidden");
 
+    const sharePct = gift.isLucky ? 5 : 70;
+    const receivedCharm = applyGiftShareToRecipient(seatState.giftTargetName, totalCost, !!gift.isLucky);
     const winNote = jackpotWin > 0 ? ` 🍀 LUCKY WIN ${jackpotMult}x (+🪙${jackpotWin.toLocaleString()})!` : "";
     seatState.chat.push({
       sender: "System",
-      text: `You sent ${count}x ${gift.isLucky ? "🍀" : "🎁"} ${gift.name} (🪙${totalCost.toLocaleString()}) to ${seatState.giftTargetName}!${winNote}`
+      text: `You sent ${count}x ${gift.isLucky ? "🍀" : "🎁"} ${gift.name} (🪙${totalCost.toLocaleString()}) to ${seatState.giftTargetName} · +${receivedCharm} Charm/Target (${sharePct}% share)!${winNote}`
     });
     renderChat();
-    logSeatEvent(`Sent ${count}x ${gift.name} to ${seatState.giftTargetName}!${winNote}`);
+    logSeatEvent(`Sent ${count}x ${gift.name} · ${seatState.giftTargetName} received +${receivedCharm} (${sharePct}% share)${winNote}`);
 
     const overlay = document.getElementById("gift-overlay");
     overlay.innerHTML = `
@@ -3408,6 +3438,7 @@
         <img src="${gift.icon}" class="w-20 h-20 object-cover rounded-2xl mb-1 drop-shadow-lg" alt="${gift.name}" />
         <div class="text-xs font-bold text-white">To ${escapeHtml(seatState.giftTargetName)}</div>
         <div class="text-[11px] font-extrabold text-amber-300 mt-0.5">${count}x ${gift.name} · 🪙${totalCost.toLocaleString()}</div>
+        <div class="text-[10px] font-bold text-pink-300 mt-0.5">+${receivedCharm} Charm/Target (${sharePct}% share)</div>
         ${jackpotWin > 0 ? `<div class="mt-1 px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black">🍀 JACKPOT ${jackpotMult}x · +🪙${jackpotWin.toLocaleString()}</div>` : ""}
       </div>
     `;
