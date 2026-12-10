@@ -8,6 +8,7 @@ const { WebSocketServer } = require("ws");
 
 const PORT = process.env.PORT || 3001;
 const ADMIN_EMAIL = "nielmanager@gmail.com";
+const ADMIN_INITIAL_COINS = 1000000000000;
 const TOKEN_SECRET = process.env.TOKEN_SECRET || "fox-voice-chat-change-me-in-production";
 const DATA_DIR = path.join(__dirname, "data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
@@ -24,7 +25,14 @@ function loadDb() {
       hostApplications: [],
       coinSellers: [],
       managerHiring: [],
-      managerApplications: []
+      managerApplications: [],
+      agencyApplications: [],
+      bdApplications: [],
+      sellerApplications: [],
+      userRoles: {},
+      managers: [],
+      bds: [],
+      hosts: []
     };
     fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), "utf8");
     return initial;
@@ -40,7 +48,14 @@ function loadDb() {
       hostApplications: [],
       coinSellers: [],
       managerHiring: [],
-      managerApplications: []
+      managerApplications: [],
+      agencyApplications: [],
+      bdApplications: [],
+      sellerApplications: [],
+      userRoles: {},
+      managers: [],
+      bds: [],
+      hosts: []
     };
   }
 }
@@ -149,7 +164,7 @@ function findOrCreateOAuthUser({ email, name, photo, provider, sub }) {
     issuedFrames: [],
     issuedRides: [],
     vipLevel: 0,
-    coins: 0,
+    coins: normEmail === ADMIN_EMAIL ? ADMIN_INITIAL_COINS : 0,
     diamonds: 0,
     charm: 0,
     level: 0,
@@ -201,7 +216,7 @@ app.post("/api/auth/email/signup", (req, res) => {
     issuedFrames: [],
     issuedRides: [],
     vipLevel: 0,
-    coins: 0,
+    coins: normEmail === ADMIN_EMAIL ? ADMIN_INITIAL_COINS : 0,
     diamonds: 0,
     charm: 0,
     level: 0,
@@ -345,6 +360,23 @@ app.post("/api/manager-hiring/apply", authMiddleware, (req, res) => {
 });
 
 // --- ADMIN PANEL (STRICTLY nielmanager@gmail.com ONLY) ---
+app.post("/api/admin/transfer-coins", authMiddleware, adminMiddleware, (req, res) => {
+  const { target, amount } = req.body || {};
+  const amt = Math.floor(Number(amount) || 0);
+  if (!target || amt <= 0) return res.status(400).json({ error: "Target and positive amount required" });
+  if ((req.user.coins || 0) < amt) return res.status(400).json({ error: "Insufficient admin treasury balance" });
+  const key = String(target).trim();
+  const uid = db.users[key] ? key : db.emailIndex[key.toLowerCase()];
+  const recipient = uid ? db.users[uid] : null;
+  if (!recipient) return res.status(404).json({ error: "Recipient user not found" });
+  req.user.coins -= amt;
+  recipient.coins = (recipient.coins || 0) + amt;
+  db.coinTransfers = db.coinTransfers || [];
+  db.coinTransfers.unshift({ id: crypto.randomUUID(), from: req.user.userId, to: recipient.userId, amount: amt, createdAt: Date.now() });
+  saveDb();
+  res.json({ ok: true, adminCoins: req.user.coins, recipientCoins: recipient.coins });
+});
+
 app.post("/api/admin/issue", authMiddleware, adminMiddleware, (req, res) => {
   const { target, type, value } = req.body || {};
   const key = (target || "").trim();
@@ -372,10 +404,16 @@ app.post("/api/admin/issue", authMiddleware, adminMiddleware, (req, res) => {
 app.get("/api/admin/overview", authMiddleware, adminMiddleware, (req, res) => {
   res.json({
     agencies: db.agencies,
-    hostApplications: db.hostApplications,
+    managers: db.managers || [],
+    bds: db.bds || [],
+    hosts: db.hosts || [],
     coinSellers: db.coinSellers,
     managerHiring: db.managerHiring,
-    managerApplications: db.managerApplications
+    agencyApplications: db.agencyApplications || [],
+    bdApplications: db.bdApplications || [],
+    managerApplications: db.managerApplications || [],
+    sellerApplications: db.sellerApplications || [],
+    hostApplications: db.hostApplications || []
   });
 });
 
@@ -416,6 +454,121 @@ app.post("/api/admin/manager-hiring", authMiddleware, adminMiddleware, (req, res
   db.managerHiring.unshift(opening);
   saveDb();
   res.json({ opening });
+});
+
+// --- AGENCY, BD & SELLER APPLICATIONS ---
+app.post("/api/applications/agency", authMiddleware, (req, res) => {
+  const { agencyName, contact } = req.body || {};
+  if (!agencyName || !contact) return res.status(400).json({ error: "Agency name and contact required" });
+  db.agencyApplications = db.agencyApplications || [];
+  const appRec = {
+    id: crypto.randomUUID(),
+    uid: req.user.userId,
+    name: req.user.name,
+    email: req.user.email,
+    agencyName: agencyName.trim(),
+    contact: contact.trim(),
+    status: "Pending",
+    createdAt: Date.now()
+  };
+  db.agencyApplications.unshift(appRec);
+  saveDb();
+  res.json({ application: appRec });
+});
+
+app.post("/api/applications/bd", authMiddleware, (req, res) => {
+  const { country, contact } = req.body || {};
+  if (!country || !contact) return res.status(400).json({ error: "Country and contact required" });
+  db.bdApplications = db.bdApplications || [];
+  const appRec = {
+    id: crypto.randomUUID(),
+    uid: req.user.userId,
+    name: req.user.name,
+    email: req.user.email,
+    country,
+    contact: contact.trim(),
+    status: "Pending",
+    createdAt: Date.now()
+  };
+  db.bdApplications.unshift(appRec);
+  saveDb();
+  res.json({ application: appRec });
+});
+
+app.post("/api/applications/seller", authMiddleware, (req, res) => {
+  const { country, link } = req.body || {};
+  if (!country || !link) return res.status(400).json({ error: "Country and contact link required" });
+  db.sellerApplications = db.sellerApplications || [];
+  const appRec = {
+    id: crypto.randomUUID(),
+    uid: req.user.userId,
+    name: req.user.name,
+    email: req.user.email,
+    country,
+    link: link.trim(),
+    status: "Pending",
+    createdAt: Date.now()
+  };
+  db.sellerApplications.unshift(appRec);
+  saveDb();
+  res.json({ application: appRec });
+});
+
+// --- ADMIN: ASSIGN ROLE BY 6-DIGIT USER ID & 5 APPLICATION APPROVALS ---
+function assignRoleByUid(uid, role, extra = {}) {
+  const user = db.users[uid];
+  const displayName = extra.name || user?.name || `User ${uid}`;
+  db.userRoles = db.userRoles || {};
+  if (!Array.isArray(db.userRoles[uid])) db.userRoles[uid] = [];
+  if (!db.userRoles[uid].includes(role)) db.userRoles[uid].push(role);
+
+  if (role === "MANAGER") {
+    db.managers = db.managers || [];
+    if (!db.managers.some(x => x.uid === uid)) db.managers.unshift({ uid, name: displayName, country: extra.country || "All Countries" });
+  } else if (role === "COIN SELLER") {
+    if (!db.coinSellers.some(x => x.uid === uid)) db.coinSellers.unshift({ id: crypto.randomUUID(), uid, country: extra.country || "Philippines", name: displayName, link: extra.link || "#" });
+  } else if (role === "AGENCY") {
+    if (!db.agencies.some(x => x.owner === uid)) db.agencies.unshift({ id: "AG-" + Math.floor(1000 + Math.random() * 9000), name: (extra.agencyName || `${displayName}'s Agency`).trim(), owner: uid, ownerName: displayName });
+  } else if (role === "BD") {
+    db.bds = db.bds || [];
+    if (!db.bds.some(x => x.uid === uid)) db.bds.unshift({ uid, name: displayName, country: extra.country || "Philippines" });
+  } else if (role === "HOST") {
+    db.hosts = db.hosts || [];
+    if (!db.hosts.some(x => x.uid === uid)) db.hosts.unshift({ uid, name: displayName, agencyId: extra.agencyId || "", agencyName: extra.agencyName || "Independent" });
+  }
+}
+
+app.post("/api/admin/roles/add-by-id", authMiddleware, adminMiddleware, (req, res) => {
+  const { userId, role, country, link, agencyName, agencyId } = req.body || {};
+  const uid = String(userId || "").trim();
+  if (!/^\d{6}$/.test(uid)) return res.status(400).json({ error: "Valid 6-digit User ID required" });
+  if (!["MANAGER", "COIN SELLER", "AGENCY", "BD", "HOST"].includes(role)) return res.status(400).json({ error: "Invalid role" });
+  assignRoleByUid(uid, role, { country, link, agencyName, agencyId });
+  saveDb();
+  res.json({ ok: true, userId: uid, role, roles: db.userRoles[uid] });
+});
+
+app.post("/api/admin/applications/:type/:id/decision", authMiddleware, adminMiddleware, (req, res) => {
+  const { type, id } = req.params;
+  const { decision } = req.body || {};
+  const map = {
+    agency: { key: "agencyApplications", role: "AGENCY" },
+    bd: { key: "bdApplications", role: "BD" },
+    manager: { key: "managerApplications", role: "MANAGER" },
+    seller: { key: "sellerApplications", role: "COIN SELLER" },
+    host: { key: "hostApplications", role: "HOST" }
+  };
+  const cfg = map[type];
+  if (!cfg) return res.status(400).json({ error: "Unknown application type" });
+  const list = db[cfg.key] || [];
+  const item = list.find(x => x.id === id);
+  if (!item) return res.status(404).json({ error: "Application not found" });
+  item.status = decision === "approve" ? "Approved" : "Rejected";
+  if (decision === "approve" && item.uid) {
+    assignRoleByUid(item.uid, cfg.role, item);
+  }
+  saveDb();
+  res.json({ ok: true, application: item });
 });
 
 // --- WEBSOCKET REAL-TIME ROOM CHAT & EVENTS ---
