@@ -2103,7 +2103,7 @@
 
 <script>
   // --- BACKEND API & PERMANENT ACCOUNT STORAGE ---
-  const DEFAULT_BACKEND_URL = "";
+  const DEFAULT_BACKEND_URL = "https://fox-voice-chat-backend.onrender.com";
   function getBackendUrl() {
     try { return (localStorage.getItem("esm_backend_url") || DEFAULT_BACKEND_URL || "").trim().replace(/\/+$/, ""); }
     catch (e) { return ""; }
@@ -6235,6 +6235,7 @@
       else localStorage.removeItem("esm_backend_url");
       if (url) {
         const health = await apiFetch("/api/health");
+        syncFeedAndUsersFromBackend();
         st.className = "text-[11px] font-semibold text-emerald-300";
         st.textContent = `Connected! (${health.usersCount} users on server)`;
       } else {
@@ -6258,6 +6259,7 @@
   applyProfileUI();
   renderLobbyRooms();
   renderCoins();
+  syncFeedAndUsersFromBackend();
   if (window.lucide) lucide.createIcons();
 
   try {
