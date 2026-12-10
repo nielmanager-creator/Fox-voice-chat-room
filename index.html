@@ -1022,31 +1022,39 @@
   </div>
 
   <!-- Me Info / Store Modal -->
-    <!-- CP Ranking Modal (Couple Ranking) -->
-  <div id="cp-ranking-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center">
-    <div class="w-full max-w-[480px] h-full sm:h-[92vh] sm:rounded-3xl overflow-y-auto relative bg-gradient-to-b from-[#d8b4fe] via-[#fbcfe8] to-[#fff1f2] text-gray-900 shadow-2xl flex flex-col">
-      <!-- Dreamy Sky & Marble Pillars Header -->
-      <div class="relative px-4 pt-3 pb-4 bg-gradient-to-b from-[#a78bfa]/75 via-[#f472b6]/45 to-transparent">
+  <!-- FOX Ranking Center Modal (Agency, Host, Wealth, Charm, Room, Couple) -->
+  <div id="cp-ranking-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center">
+    <div class="w-full max-w-[480px] h-full sm:h-[92vh] sm:rounded-3xl overflow-y-auto relative bg-gradient-to-b from-[#1e1024] via-[#140c1a] to-[#0b0710] text-white shadow-2xl border border-orange-400/35 flex flex-col">
+      <div class="relative px-4 pt-3 pb-3 bg-gradient-to-b from-orange-500/25 via-amber-500/10 to-transparent border-b border-white/10">
         <div class="flex items-center justify-between">
-          <button id="close-cp-ranking-btn" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-pink-700 font-black flex items-center justify-center shadow">‹</button>
-          <div class="flex items-center gap-4 text-xs font-black">
-            <button data-cp-tab="day" class="cp-tab-btn text-white/80 hover:text-white pb-1">Day</button>
-            <button data-cp-tab="week" class="cp-tab-btn text-gray-950 border-b-2 border-gray-950 pb-1">Week</button>
-            <button data-cp-tab="month" class="cp-tab-btn text-white/80 hover:text-white pb-1">Month</button>
+          <button id="close-cp-ranking-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 font-black flex items-center justify-center shadow">‹</button>
+          <div class="flex items-center gap-1.5">
+            <img src="data:image/jpeg;base64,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" class="w-5 h-5 rounded-full border border-orange-400 object-cover" alt="FOX" />
+            <span class="text-sm font-black text-amber-300">FOX Ranking</span>
           </div>
           <span class="w-8"></span>
         </div>
-        <!-- Glowing Winged Heart Emblem -->
-        <div class="text-center mt-2">
-          <div class="inline-flex items-center gap-1.5 text-2xl drop-shadow-[0_2px_10px_rgba(236,72,153,0.65)] animate-pulse">
-            <span>🪽</span><span>💖</span><span>🪽</span>
-          </div>
-          <div class="text-[11px] font-black text-white drop-shadow tracking-wider uppercase">CP Couple Ranking</div>
+
+        <!-- 6 Ranking Categories -->
+        <div class="grid grid-cols-6 gap-1 mt-3 bg-black/40 p-1 rounded-xl text-[10px] font-extrabold">
+          <button type="button" data-rank-cat="agency" class="rank-cat-btn py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 font-black">Agency</button>
+          <button type="button" data-rank-cat="host" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Host</button>
+          <button type="button" data-rank-cat="wealth" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Wealth</button>
+          <button type="button" data-rank-cat="charm" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Charm</button>
+          <button type="button" data-rank-cat="room" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Room</button>
+          <button type="button" data-rank-cat="couple" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Couple</button>
+        </div>
+
+        <!-- Day / Week / Month -->
+        <div class="flex items-center justify-center gap-6 text-xs font-black mt-2.5">
+          <button data-cp-tab="day" class="cp-tab-btn text-slate-400 hover:text-white pb-1">Day</button>
+          <button data-cp-tab="week" class="cp-tab-btn text-amber-300 border-b-2 border-amber-400 pb-1">Week</button>
+          <button data-cp-tab="month" class="cp-tab-btn text-slate-400 hover:text-white pb-1">Month</button>
         </div>
       </div>
 
-      <!-- Podium & Ranked List Container -->
-      <div id="cp-ranking-body" class="px-3 pb-5 space-y-2.5 flex-1"></div>
+      <!-- Ranked List Container -->
+      <div id="cp-ranking-body" class="p-3.5 space-y-2.5 flex-1"></div>
     </div>
   </div>
 
@@ -2516,6 +2524,7 @@
         return;
       }
       seatState.coins -= cost;
+      try { localStorage.setItem("esm_wealth_points", String((Number(localStorage.getItem("esm_wealth_points") || "0") || 0) + cost)); } catch (e) {}
       saveCoins();
       renderCoins();
       const received = applyGiftShareToRecipient(seatState.giftTargetName, cost, false);
@@ -3505,6 +3514,7 @@
       return;
     }
     seatState.coins -= totalCost;
+    try { localStorage.setItem("esm_wealth_points", String((Number(localStorage.getItem("esm_wealth_points") || "0") || 0) + totalCost)); } catch (e) {}
 
     let jackpotWin = 0;
     let jackpotMult = 0;
@@ -3665,97 +3675,96 @@
   document.getElementById("my-room-btn").addEventListener("click", () => enterRoom("1011803"));
   document.getElementById("me-enter-room-btn").addEventListener("click", () => enterRoom("1011803"));
   let cpPeriod = "week";
-  const CP_PAIRS = [
-    { a: "Manager Niel", ai: "MN", abg: "from-amber-400 to-orange-500", b: "Admin Fate", bi: "AF", bbg: "from-pink-500 to-purple-600", day: "1.8M", week: "10.9M", month: "42.5M" },
-    { a: "Leo Fox", ai: "LF", abg: "from-sky-500 to-indigo-600", b: "Luna Star", bi: "LS", bbg: "from-rose-400 to-pink-600", day: "1.2M", week: "8.4M", month: "31.2M" },
-    { a: "Kai Zenith", ai: "KZ", abg: "from-emerald-500 to-teal-600", b: "Mira Belle", bi: "MB", bbg: "from-fuchsia-500 to-purple-600", day: "980K", week: "6.7M", month: "24.8M" },
-    { a: "Johan Harper", ai: "JH", abg: "from-amber-500 to-red-600", b: "Lisa Harper", bi: "LH", bbg: "from-pink-500 to-rose-600", day: "740K", week: "5.2M", month: "18.9M" },
-    { a: "ArjunDev", ai: "AD", abg: "from-indigo-500 to-blue-700", b: "Nisha Love", bi: "NL", bbg: "from-rose-500 to-amber-500", day: "610K", week: "4.1M", month: "14.3M" },
-    { a: "Marco Fox", ai: "MF", abg: "from-purple-500 to-pink-600", b: "Bella Joy", bi: "BJ", bbg: "from-amber-400 to-rose-500", day: "520K", week: "3.4M", month: "11.7M" }
-  ];
+  let activeRankCategory = "agency";
+
+  function openRankingModal(category = "agency") {
+    activeRankCategory = category;
+    document.querySelectorAll(".rank-cat-btn").forEach(b => {
+      const on = b.dataset.rankCat === activeRankCategory;
+      b.className = on
+        ? "rank-cat-btn py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 font-black"
+        : "rank-cat-btn py-1.5 rounded-lg text-slate-300";
+    });
+    renderCpRanking();
+    document.getElementById("cp-ranking-modal").classList.remove("hidden");
+  }
 
   function renderCpRanking() {
     const body = document.getElementById("cp-ranking-body");
     if (!body) return;
-    const score = (p) => p[cpPeriod];
-    const p1 = CP_PAIRS[0], p2 = CP_PAIRS[1], p3 = CP_PAIRS[2];
-    const rest = CP_PAIRS.slice(3);
+
+    let rows = [];
+    const catMeta = {
+      agency: { title: "Agency Ranking", icon: "🏢", unit: "Pts" },
+      host: { title: "Host Ranking", icon: "🎙️", unit: "Charm" },
+      wealth: { title: "Wealth Ranking", icon: "💎", unit: "Coins" },
+      charm: { title: "Charm Ranking", icon: "💗", unit: "Charm" },
+      room: { title: "Room Ranking", icon: "🏠", unit: "Listeners" },
+      couple: { title: "Couple Ranking", icon: "💖", unit: "CP" }
+    }[activeRankCategory] || { title: "Ranking", icon: "🏆", unit: "Pts" };
+
+    if (activeRankCategory === "agency") {
+      let ags = [];
+      try { ags = JSON.parse(localStorage.getItem("esm_agencies") || "[]"); } catch (e) {}
+      rows = ags.map(a => ({ name: a.name, sub: `ID ${a.id} · Owner ${a.owner}`, score: Number(a.score || 0) }));
+    } else if (activeRankCategory === "host") {
+      let hosts = [];
+      try { hosts = JSON.parse(localStorage.getItem("esm_hosts") || "[]"); } catch (e) {}
+      rows = hosts.map(h => ({ name: h.name, sub: `ID ${h.uid} · ${h.agencyName || "Independent"}`, score: Number(h.charm || 0) }));
+      if (profileState.userId && !rows.some(r => r.sub.includes(profileState.userId))) {
+        const c = getCharmRecord();
+        if (c > 0) rows.push({ name: profileState.name, sub: `ID ${profileState.userId}`, score: c });
+      }
+    } else if (activeRankCategory === "wealth") {
+      const w = Number(localStorage.getItem("esm_wealth_points") || "0") || 0;
+      if (profileState.userId && w > 0) {
+        rows.push({ name: profileState.name, sub: `ID ${profileState.userId}`, score: w });
+      }
+    } else if (activeRankCategory === "charm") {
+      const c = getCharmRecord();
+      if (profileState.userId && c > 0) {
+        rows.push({ name: profileState.name, sub: `ID ${profileState.userId}`, score: c });
+      }
+    } else if (activeRankCategory === "room") {
+      rows = LOBBY_ROOMS.map(r => ({ name: r.title, sub: `ID ${r.id} · Host ${r.host}`, score: Number(r.listeners || 0) }));
+    } else if (activeRankCategory === "couple") {
+      let pairs = [];
+      try { pairs = JSON.parse(localStorage.getItem("esm_couple_pairs") || "[]"); } catch (e) {}
+      rows = pairs.map(p => ({ name: `${p.a} ❤️ ${p.b}`, sub: "CP Bond", score: Number(p.score || 0) }));
+    }
+
+    rows.sort((a, b) => b.score - a.score);
 
     body.innerHTML = `
-      <!-- Top 1 Ornate Heart Card -->
-      <div class="relative rounded-3xl bg-gradient-to-b from-pink-200/95 via-pink-100 to-rose-50 border-2 border-pink-300 p-3 shadow-xl overflow-hidden">
-        <span class="absolute top-0 left-0 px-3 py-0.5 rounded-br-2xl bg-gradient-to-r from-red-600 to-rose-500 text-white text-[10px] font-black shadow">Top 1</span>
-        <div class="flex items-center justify-around pt-3 pb-1">
-          <div class="w-16 h-16 rounded-full bg-gradient-to-br ${p1.abg} border-2 border-amber-300 shadow-lg flex items-center justify-center text-base font-black text-white">${p1.ai}</div>
-          <div class="flex flex-col items-center">
-            <span class="text-2xl drop-shadow animate-pulse">🪽💜🪽</span>
-            <span class="text-xs font-black text-rose-700 mt-0.5">${score(p1)}</span>
-          </div>
-          <div class="w-16 h-16 rounded-full bg-gradient-to-br ${p1.bbg} border-2 border-amber-300 shadow-lg flex items-center justify-center text-base font-black text-white">${p1.bi}</div>
+      <div class="flex items-center justify-between px-1">
+        <div class="text-xs font-black text-amber-300">${catMeta.icon} ${catMeta.title} (${cpPeriod.toUpperCase()})</div>
+        <div class="text-[10px] text-slate-400">Live Standings</div>
+      </div>
+      ${rows.length === 0 ? `
+        <div class="rounded-2xl bg-white/5 border border-orange-400/20 p-8 text-center space-y-2 mt-4">
+          <div class="text-3xl">${catMeta.icon}</div>
+          <div class="text-xs font-extrabold text-amber-200">No ${catMeta.title} Data Yet</div>
+          <p class="text-[11px] text-slate-400">Rankings update live as ${activeRankCategory} activity and gifts happen.</p>
         </div>
-        <div class="grid grid-cols-2 gap-2 mt-2">
-          <div class="rounded-xl bg-gradient-to-r from-[#5c3d1e] via-[#8a5d2e] to-[#5c3d1e] border border-amber-300/80 py-1 px-2 text-center text-[11px] font-black text-amber-100 truncate shadow">${p1.a}</div>
-          <div class="rounded-xl bg-gradient-to-r from-[#5c3d1e] via-[#8a5d2e] to-[#5c3d1e] border border-amber-300/80 py-1 px-2 text-center text-[11px] font-black text-amber-100 truncate shadow">${p1.b}</div>
+      ` : rows.map((r, i) => `
+        <div class="rounded-2xl ${i === 0 ? 'bg-gradient-to-r from-orange-500/25 to-amber-500/20 border-amber-400/60' : 'bg-white/5 border-white/10'} border p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : i === 1 ? 'bg-slate-200 text-slate-900' : i === 2 ? 'bg-orange-400 text-slate-950' : 'bg-white/10 text-white'} text-[11px] font-black flex items-center justify-center shrink-0">${i + 1}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">${escapeHtml(r.name)}</div>
+              <div class="text-[10px] text-orange-200/80 truncate">${escapeHtml(r.sub)}</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-black/40 border border-amber-400/30 text-[10px] font-black text-amber-300 shrink-0">${r.score.toLocaleString()} ${catMeta.unit}</span>
         </div>
-      </div>
-
-      <!-- Top 2 & Top 3 Side-by-Side -->
-      <div class="grid grid-cols-2 gap-2">
-        ${[p2, p3].map((p, idx) => `
-          <div class="relative rounded-2xl bg-gradient-to-b from-amber-300 via-pink-200 to-fuchsia-300 border-2 border-amber-200 p-2 shadow-lg overflow-hidden">
-            <span class="absolute top-0 left-0 px-2 py-0.5 rounded-br-xl bg-red-600 text-white text-[9px] font-black">${idx + 2}</span>
-            <div class="flex items-center justify-around pt-3">
-              <div class="w-10 h-10 rounded-full bg-gradient-to-br ${p.abg} border-2 border-white flex items-center justify-center text-xs font-black text-white shadow">${p.ai}</div>
-              <span class="text-sm">💖</span>
-              <div class="w-10 h-10 rounded-full bg-gradient-to-br ${p.bbg} border-2 border-white flex items-center justify-center text-xs font-black text-white shadow">${p.bi}</div>
-            </div>
-            <div class="text-center text-[10px] font-black text-rose-800 mt-1">${score(p)}</div>
-            <div class="grid grid-cols-2 gap-1 mt-1">
-              <div class="rounded-lg bg-[#5c3d1e] border border-amber-300/70 py-0.5 px-1 text-center text-[9px] font-bold text-amber-100 truncate">${p.a}</div>
-              <div class="rounded-lg bg-[#5c3d1e] border border-amber-300/70 py-0.5 px-1 text-center text-[9px] font-bold text-amber-100 truncate">${p.b}</div>
-            </div>
-          </div>
-        `).join("")}
-      </div>
-
-      <!-- Ranked List #4+ Crimson Rose Cards -->
-      <div class="space-y-2 pt-1">
-        ${rest.map((p, i) => `
-          <div class="relative rounded-2xl bg-gradient-to-r from-[#580c1f] via-[#7f1d3a] to-[#4c0519] border-2 border-amber-400/75 p-2.5 shadow-md flex items-center justify-between gap-2 text-white">
-            <div class="flex flex-col items-center min-w-[74px]">
-              <div class="relative">
-                <span class="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-red-600 border border-amber-300 text-[8px] font-black flex items-center justify-center">${i + 4}</span>
-                <div class="w-11 h-11 rounded-full bg-gradient-to-br ${p.abg} border-2 border-amber-300 flex items-center justify-center text-xs font-black">${p.ai}</div>
-              </div>
-              <span class="text-[9px] font-bold text-amber-100 mt-1 truncate max-w-[74px]">${p.a}</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <span class="text-2xl drop-shadow-[0_0_8px_rgba(244,63,94,0.9)]">❤️</span>
-              <span class="text-[8px] text-rose-200 font-bold">🌹 CP Bond 🌹</span>
-            </div>
-            <div class="flex items-center gap-1.5 min-w-[74px] justify-end">
-              <div class="flex flex-col items-center">
-                <div class="w-11 h-11 rounded-full bg-gradient-to-br ${p.bbg} border-2 border-amber-300 flex items-center justify-center text-xs font-black">${p.bi}</div>
-                <span class="text-[9px] font-bold text-amber-100 mt-1 truncate max-w-[74px]">${p.b}</span>
-              </div>
-              <span class="px-1.5 py-0.5 rounded bg-amber-400 text-amber-950 text-[9px] font-black shadow shrink-0">${score(p)}</span>
-            </div>
-          </div>
-        `).join("")}
-      </div>
-
-      <button id="cp-enter-couple-room-btn" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 text-white text-xs font-black shadow-lg active:scale-95 transition">💕 Enter Couple Lounge (ID 880001)</button>
+      `).join("")}
     `;
-    document.getElementById("cp-enter-couple-room-btn")?.addEventListener("click", () => {
-      document.getElementById("cp-ranking-modal").classList.add("hidden");
-      enterRoom("880001");
-      setMicMode("couple");
-    });
   }
 
-  document.getElementById("cp-banner-btn").addEventListener("click", () => {
-    renderCpRanking();
-    document.getElementById("cp-ranking-modal").classList.remove("hidden");
+  document.getElementById("cp-banner-btn")?.addEventListener("click", () => openRankingModal("couple"));
+  document.getElementById("weekly-star-btn")?.addEventListener("click", () => openRankingModal("room"));
+  document.querySelectorAll(".rank-cat-btn").forEach(btn => {
+    btn.addEventListener("click", () => openRankingModal(btn.dataset.rankCat));
   });
   document.getElementById("close-cp-ranking-btn")?.addEventListener("click", () => {
     document.getElementById("cp-ranking-modal").classList.add("hidden");
