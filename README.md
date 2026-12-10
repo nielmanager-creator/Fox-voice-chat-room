@@ -1,15 +1,24 @@
-# FOX VOICE CHAT
+# FOX Voice Chat Backend
 
-An installable Progressive Web App (PWA) for live voice rooms, Couple & Karaoke modes, VIP1–VIP11 perks, animated avatar frames & medals, Agency Center, and the embedded **Jackpot Hero** game.
+Persistent REST + WebSocket backend for **FOX VOICE CHAT** (`https://nielmanager-creator.github.io/Fox-voice-chat-room/`).
 
-## Live Hosting with GitHub Pages
+## Features
+- **Permanent Accounts (No Expiration)**: Google, Facebook, Email/Password (`scrypt` hashed), and 6-Digit Account ID login stored persistently in `data/db.json`.
+- **Admin Panel API (`nielmanager@gmail.com` only)**: Issue Frames, Rides, VIP1–VIP11, Coins, and Password Resets; manage Agencies, Country Coin Sellers, and Manager Hiring openings/applications.
+- **Host Center, Coin Sellers & Manager Hiring**: Country-filtered Coin Sellers and All-Country Manager Hiring endpoints.
+- **Real-Time Room WebSocket (`/ws`)**: Broadcasts live room chat, gifts, and seat events across connected users.
 
-1. Create a new repository on GitHub (e.g., `fox-voice-chat`).
-2. Push this repository to `main`:
-   ```bash
-   git remote add origin https://github.com/<YOUR_USERNAME>/fox-voice-chat.git
-   git push -u origin main
-   ```
-3. In your GitHub repository, go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-4. The included `.github/workflows/deploy-pages.yml` workflow will publish your live PWA at:
-   `https://<YOUR_USERNAME>.github.io/fox-voice-chat/`
+## Quick Start (Local)
+```bash
+npm install
+TOKEN_SECRET="your-secret-key" npm start
+```
+Server runs on `http://localhost:3001`.
+
+## Free Cloud Deployment (Render / Railway)
+1. Push this `backend/` folder to a GitHub repository.
+2. Create a **New Web Service** on Render or Railway:
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start`
+   - **Environment Variable**: `TOKEN_SECRET` = any random secret string
+3. Copy your deployed HTTPS URL (e.g. `https://fox-voice-backend.onrender.com`) and paste it into **Configure Backend Server URL** on the FOX Voice Chat login screen (or set `DEFAULT_BACKEND_URL` in `index.html`).
