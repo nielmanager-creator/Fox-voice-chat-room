@@ -1187,84 +1187,316 @@
     </div>
   </div>
 
-  <!-- Agency Center Modal -->
-  <div id="agency-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center">
-    <div class="w-full max-w-[480px] max-h-[88dvh] bg-[#0f172a] border-t border-cyan-400/40 rounded-t-3xl p-4 flex flex-col gap-3 text-white overflow-hidden">
-      <div class="flex items-center justify-between shrink-0">
+  <!-- Agency Center Modal (Sample Layout · All 0) -->
+  <div id="agency-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center">
+    <div class="w-full max-w-[480px] h-[100dvh] sm:h-[92vh] sm:rounded-3xl bg-gradient-to-b from-[#effbf2] via-[#f5f6fa] to-[#f1f3f7] text-gray-900 flex flex-col overflow-hidden shadow-2xl">
+      <!-- Top Header -->
+      <header class="px-4 pt-3.5 pb-2 flex items-center justify-between shrink-0">
+        <button id="close-agency-modal-btn" class="w-8 h-8 rounded-full hover:bg-black/5 flex items-center justify-center text-gray-800">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h2 class="text-base font-extrabold text-gray-900">Agency Center</h2>
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow">🏢</div>
-          <div>
-            <div class="text-xs font-black text-amber-300 tracking-wide">FOX AGENCY CENTER</div>
-            <div class="text-[10px] text-slate-300">Code: <strong id="agency-code-text" class="text-cyan-300">AG-8801</strong> · Tier: <strong class="text-orange-300">Official</strong></div>
+          <button type="button" data-ag-tab="payouts" class="ag-tab-btn w-8 h-8 rounded-full hover:bg-black/5 flex items-center justify-center text-gray-800" title="Payouts">
+            <i data-lucide="trophy" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-ag-tab="recruit" class="ag-tab-btn w-8 h-8 rounded-full hover:bg-black/5 flex items-center justify-center text-gray-800" title="Recruit / Edit">
+            <i data-lucide="square-pen" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-4 pb-6 space-y-3.5">
+        <!-- Agency Identity Row -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-white shadow flex items-center justify-center text-lg font-black text-white shrink-0">🏢</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="ag-header-name" class="text-sm font-black text-gray-900 truncate">My Agency</span>
+                <span class="px-2 py-0.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-[10px] font-black shadow-sm flex items-center gap-1">
+                  <span class="px-1 rounded bg-amber-400 text-slate-950 text-[8px] font-black">B</span>
+                  <span>Agency Boss</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="px-2 py-0.5 rounded-full bg-[#fcefe2] text-amber-900/80 text-[10px] font-bold">ID: <strong id="agency-code-text">000000</strong></span>
+                <span class="px-2 py-0.5 rounded-full bg-[#fcefe2] text-amber-900/80 text-[10px] font-bold flex items-center gap-1">👥 <span id="ag-total-members">0</span></span>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-ag-tab="roster" class="ag-tab-btn w-7 h-7 rounded-full bg-white shadow-sm border border-gray-200 flex items-center justify-center text-gray-500 shrink-0">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 2-Column Hosts & Sub Agents Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-gradient-to-br from-[#baf600] via-[#b0ec00] to-[#98df00] p-3.5 shadow-sm flex flex-col justify-between min-h-[104px]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-gray-900">Hosts</span>
+              <button type="button" data-ag-tab="roster" class="ag-tab-btn w-5 h-5 rounded-full bg-black/15 flex items-center justify-center text-gray-900">
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="flex items-end justify-between mt-3">
+              <div>
+                <span id="ag-kpi-hosts" class="text-2xl font-black text-gray-900 tabular-nums">0</span>
+                <span class="text-[11px] font-semibold text-gray-800 ml-0.5">people</span>
+              </div>
+              <button type="button" data-ag-tab="recruit" class="ag-tab-btn px-3.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[11px] font-extrabold shadow">Invite</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-[#ffe658] via-[#ffdd3c] to-[#ffd020] p-3.5 shadow-sm flex flex-col justify-between min-h-[104px]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-gray-900">Sub Agents</span>
+              <button type="button" data-ag-tab="roster" class="ag-tab-btn w-5 h-5 rounded-full bg-black/15 flex items-center justify-center text-gray-900">
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="flex items-end justify-between mt-3">
+              <div>
+                <span id="ag-kpi-agents" class="text-2xl font-black text-gray-900 tabular-nums">0</span>
+                <span class="text-[11px] font-semibold text-gray-800 ml-0.5">Agents</span>
+              </div>
+              <button type="button" data-ag-tab="recruit" class="ag-tab-btn px-3.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[11px] font-extrabold shadow">Invite</button>
+            </div>
           </div>
         </div>
-        <button id="close-agency-modal-btn" class="text-slate-300 hover:text-white p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
 
-      <!-- KPI Summary -->
-      <div class="grid grid-cols-3 gap-2 shrink-0">
-        <div class="rounded-xl bg-slate-800/80 border border-white/10 p-2 text-center">
-          <div id="ag-kpi-hosts" class="text-sm font-black text-white tabular-nums">0</div>
-          <div class="text-[9px] text-slate-400">Active Hosts</div>
+        <!-- Performance | Event | Rules Tabs -->
+        <div class="flex items-center justify-around border-b border-gray-200/80 pt-1">
+          <button type="button" data-ag-tab="performance" class="ag-tab-btn pb-2 text-sm font-black text-gray-900 border-b-2 border-orange-500">Performance</button>
+          <button type="button" data-ag-tab="event" class="ag-tab-btn pb-2 text-sm font-bold text-gray-400 border-b-2 border-transparent">Event</button>
+          <button type="button" data-ag-tab="rules" class="ag-tab-btn pb-2 text-sm font-bold text-gray-400 border-b-2 border-transparent">Policy / Rules</button>
         </div>
-        <div class="rounded-xl bg-slate-800/80 border border-white/10 p-2 text-center">
-          <div id="ag-kpi-diamonds" class="text-sm font-black text-cyan-300 tabular-nums">0</div>
-          <div class="text-[9px] text-slate-400">Monthly 💎</div>
-        </div>
-        <div class="rounded-xl bg-slate-800/80 border border-amber-400/30 p-2 text-center">
-          <div id="ag-kpi-comm" class="text-sm font-black text-amber-300 tabular-nums">0</div>
-          <div class="text-[9px] text-slate-400">15% Comm 🪙</div>
-        </div>
-      </div>
 
-      <!-- Agency Tabs -->
-      <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-xl shrink-0">
-        <button data-ag-tab="roster" class="ag-tab-btn py-1.5 rounded-lg bg-orange-500 text-white text-[11px] font-bold transition">Host Roster</button>
-        <button data-ag-tab="recruit" class="ag-tab-btn py-1.5 rounded-lg text-slate-300 text-[11px] font-bold transition">Recruit / Join</button>
-        <button data-ag-tab="payouts" class="ag-tab-btn py-1.5 rounded-lg text-slate-300 text-[11px] font-bold transition">Payouts</button>
-      </div>
+        <!-- Tab: Performance (All 0) -->
+        <div id="ag-tab-performance" class="rounded-3xl bg-white p-4 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-black text-gray-900">Commission &amp; Performance</span>
+              <button type="button" data-ag-tab="rules" class="ag-tab-btn w-4 h-4 rounded-full bg-gray-100 hover:bg-amber-100 text-gray-500 text-[10px] font-bold flex items-center justify-center" title="Agency Income Policy">?</button>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-[11px] font-bold text-gray-700">Today ⌄</span>
+          </div>
 
-      <!-- Tab Content -->
-      <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5">
-        <!-- Roster Tab -->
-        <div id="ag-tab-roster" class="space-y-2">
+          <div class="flex justify-center">
+            <span class="px-4 py-1 rounded-full bg-gray-100 text-xs font-bold text-gray-600">Commission Rate: <strong class="text-orange-500">0%</strong></span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-extrabold">
+              <span class="text-orange-500">B.0%</span>
+              <span class="text-emerald-600">A.18%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-gray-100 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-orange-500 to-amber-400 rounded-full" style="width: 0%"></div>
+            </div>
+            <div class="text-center text-xs font-bold text-gray-800 pt-1">0 points left to A</div>
+            <div class="text-center text-[10px] text-gray-400">Daily commission is issued at 12:00 noon the next day</div>
+          </div>
+
+          <div class="grid grid-cols-2 divide-x divide-gray-100 pt-2 border-t border-gray-100 text-center">
+            <div>
+              <div id="ag-kpi-diamonds" class="text-base font-black text-orange-500 tabular-nums">0</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">Total Performance</div>
+            </div>
+            <div>
+              <div class="flex items-center justify-center gap-1">
+                <span class="w-4 h-4 rounded-full bg-lime-400 text-gray-900 text-[9px] font-black flex items-center justify-center">★</span>
+                <span id="ag-kpi-comm" class="text-base font-black text-orange-500 tabular-nums">0</span>
+              </div>
+              <div class="text-[11px] text-gray-500 mt-0.5">Total Commission</div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-gray-100 space-y-2.5 text-center">
+            <div class="text-xs font-black text-gray-900">Host Performance</div>
+            <div class="grid grid-cols-2 divide-x divide-gray-100">
+              <div>
+                <div class="text-base font-black text-orange-500 tabular-nums">0</div>
+                <div class="text-[11px] text-gray-500 mt-0.5">Host Performance</div>
+              </div>
+              <div>
+                <div class="flex items-center justify-center gap-1">
+                  <span class="w-4 h-4 rounded-full bg-lime-400 text-gray-900 text-[9px] font-black flex items-center justify-center">★</span>
+                  <span class="text-base font-black text-orange-500 tabular-nums">0</span>
+                </div>
+                <div class="text-[11px] text-gray-500 mt-0.5">My Commission</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-gray-100 space-y-2.5 text-center">
+            <div class="text-xs font-black text-gray-900">Agent Performance</div>
+            <div class="grid grid-cols-2 divide-x divide-gray-100">
+              <div>
+                <div class="text-base font-black text-orange-500 tabular-nums">0</div>
+                <div class="text-[11px] text-gray-500 mt-0.5">Agent Performance</div>
+              </div>
+              <div>
+                <div class="flex items-center justify-center gap-1">
+                  <span class="w-4 h-4 rounded-full bg-lime-400 text-gray-900 text-[9px] font-black flex items-center justify-center">★</span>
+                  <span class="text-base font-black text-orange-500 tabular-nums">0</span>
+                </div>
+                <div class="text-[11px] text-gray-500 mt-0.5">My Commission</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Rules / Agency Income Policy -->
+        <div id="ag-tab-rules" class="hidden rounded-3xl bg-white p-4 shadow-sm space-y-4 text-gray-900">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+            <button type="button" data-ag-tab="performance" class="ag-tab-btn w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-gray-700">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <span class="text-sm font-black text-gray-900">Rules</span>
+            <span class="w-7"></span>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="text-lg font-black text-gray-900 leading-tight">FOX Agency Income Policy</h3>
+            <p class="text-xs text-gray-600 leading-relaxed">
+              Agency income includes Agency commission and BD Salary earned by referring downstream Agencies, plus a one-time special reward during FOX Voice Chat's launch month.
+            </p>
+          </div>
+
+          <!-- I. Agency Commission -->
+          <div class="space-y-2">
+            <h4 class="text-sm font-black text-gray-900">I. Agency Commission</h4>
+            <p class="text-xs text-gray-600 leading-relaxed">
+              The Agency level is determined dynamically by the total Valid Revenue of its Hosts and representatives today and during the previous 59 days:
+            </p>
+            <div class="overflow-hidden rounded-2xl border border-gray-200">
+              <table class="w-full text-[11px] text-center border-collapse">
+                <thead class="bg-gray-50 text-gray-800 font-extrabold border-b border-gray-200">
+                  <tr>
+                    <th class="py-2 px-2 border-r border-gray-200">Level</th>
+                    <th class="py-2 px-2 border-r border-gray-200">Total revenue of guild hosts and agents in the past 60 days</th>
+                    <th class="py-2 px-2">Ratio</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 text-gray-700 font-medium">
+                  <tr><td class="py-1.5 px-2 border-r border-gray-200 font-bold">D</td><td class="py-1.5 px-2 border-r border-gray-200">0–200,000,000</td><td class="py-1.5 px-2 font-bold">12%</td></tr>
+                  <tr><td class="py-1.5 px-2 border-r border-gray-200 font-bold">C</td><td class="py-1.5 px-2 border-r border-gray-200">200,000,001–1,000,000,000</td><td class="py-1.5 px-2 font-bold">14%</td></tr>
+                  <tr><td class="py-1.5 px-2 border-r border-gray-200 font-bold">B</td><td class="py-1.5 px-2 border-r border-gray-200">1,000,000,001–5,000,000,000</td><td class="py-1.5 px-2 font-bold">16%</td></tr>
+                  <tr><td class="py-1.5 px-2 border-r border-gray-200 font-bold">A</td><td class="py-1.5 px-2 border-r border-gray-200">5,000,000,001–15,000,000,000</td><td class="py-1.5 px-2 font-bold">18%</td></tr>
+                  <tr><td class="py-1.5 px-2 border-r border-gray-200 font-bold">S</td><td class="py-1.5 px-2 border-r border-gray-200">15,000,000,001–40,000,000,000</td><td class="py-1.5 px-2 font-bold">22%</td></tr>
+                  <tr><td class="py-1.5 px-2 border-r border-gray-200 font-bold">SS</td><td class="py-1.5 px-2 border-r border-gray-200">40,000,000,001–80,000,000,000</td><td class="py-1.5 px-2 font-bold">24%</td></tr>
+                  <tr><td class="py-1.5 px-2 border-r border-gray-200 font-bold">SSS</td><td class="py-1.5 px-2 border-r border-gray-200">80,000,000,001 and above</td><td class="py-1.5 px-2 font-bold">26%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="space-y-1.5 text-[11px] text-gray-600 leading-relaxed pt-1">
+              <p>Agency commission equals Valid Revenue generated by Agency Hosts and representatives multiplied by the current commission rate.</p>
+              <p>Commission is automatically credited to the Agency Owner's account on the following day. Page estimates are for reference; FOX Voice Chat's final calculation prevails.</p>
+              <p>Lucky Gifts, platform rewards, and abnormal data do not count as Valid Revenue.</p>
+            </div>
+          </div>
+
+          <!-- II. BD Salary -->
+          <div class="space-y-2 pt-2 border-t border-gray-100">
+            <h4 class="text-sm font-black text-gray-900">II. BD Salary</h4>
+            <p class="text-xs text-gray-600 leading-relaxed">
+              After a BD refers downstream Agencies to FOX Voice Chat, the platform calculates the tier from those Agencies' valid monthly income:
+            </p>
+            <div class="overflow-hidden rounded-2xl border border-gray-200">
+              <table class="w-full text-[11px] border-collapse">
+                <thead class="bg-gray-50 text-gray-800 font-extrabold border-b border-gray-200">
+                  <tr>
+                    <th class="py-2 px-2.5 text-left border-r border-gray-200">BD Level</th>
+                    <th class="py-2 px-2.5 text-right border-r border-gray-200">Sub-Agency Income (Monthly)</th>
+                    <th class="py-2 px-2.5 text-right">BD Salary (USD)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 text-gray-700 font-medium">
+                  <tr><td class="py-1.5 px-2.5 border-r border-gray-200 font-bold">A</td><td class="py-1.5 px-2.5 text-right border-r border-gray-200">$20,000</td><td class="py-1.5 px-2.5 text-right font-bold">$1,000</td></tr>
+                  <tr><td class="py-1.5 px-2.5 border-r border-gray-200 font-bold">B</td><td class="py-1.5 px-2.5 text-right border-r border-gray-200">$10,000</td><td class="py-1.5 px-2.5 text-right font-bold">$500</td></tr>
+                  <tr><td class="py-1.5 px-2.5 border-r border-gray-200 font-bold">C</td><td class="py-1.5 px-2.5 text-right border-r border-gray-200">$6,000</td><td class="py-1.5 px-2.5 text-right font-bold">$300</td></tr>
+                  <tr><td class="py-1.5 px-2.5 border-r border-gray-200 font-bold">D</td><td class="py-1.5 px-2.5 text-right border-r border-gray-200">$3,000</td><td class="py-1.5 px-2.5 text-right font-bold">$150</td></tr>
+                  <tr><td class="py-1.5 px-2.5 border-r border-gray-200 font-bold">E</td><td class="py-1.5 px-2.5 text-right border-r border-gray-200">$1,000</td><td class="py-1.5 px-2.5 text-right font-bold">$30</td></tr>
+                  <tr><td class="py-1.5 px-2.5 border-r border-gray-200 font-bold">Trial</td><td class="py-1.5 px-2.5 text-right border-r border-gray-200">$500</td><td class="py-1.5 px-2.5 text-right font-bold">$15</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <div class="text-xs font-extrabold text-gray-900">Distribution Rules</div>
+              <p class="text-[11px] text-gray-600 leading-relaxed">Calculated by calendar month and credited as Points to the BD's FOX Voice Chat account by the 5th day of the following month.</p>
+              <p class="text-[11px] text-gray-600 leading-relaxed">The platform-calculated valid monthly income of referred Agencies determines the tier.</p>
+            </div>
+          </div>
+
+          <!-- III. Settlement -->
+          <div class="space-y-1.5 pt-2 border-t border-gray-100">
+            <h4 class="text-sm font-black text-gray-900">III. Settlement</h4>
+            <p class="text-[11px] text-gray-700 leading-relaxed">
+              Currency rates: <strong>$1 purchases 1,000,000 Coins</strong>, and <strong>1,000,000 Points can be withdrawn as $1</strong>.
+            </p>
+            <p class="text-[11px] text-gray-500 leading-relaxed">
+              Levels and estimated income shown on the page are for reference only; final settlement is subject to platform verification.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tab: Event -->
+        <div id="ag-tab-event" class="hidden rounded-3xl bg-white p-6 text-center shadow-sm space-y-1.5">
+          <div class="text-2xl">🎉</div>
+          <div class="text-xs font-extrabold text-gray-900">No Agency Events Yet</div>
+          <p class="text-[11px] text-gray-500">Agency events and bonus challenges will appear here.</p>
+        </div>
+
+        <!-- Tab: Roster -->
+        <div id="ag-tab-roster" class="hidden rounded-3xl bg-white p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-gray-900">Hosts &amp; Sub Agents</span>
+            <button type="button" data-ag-tab="performance" class="ag-tab-btn text-[11px] font-bold text-orange-500">← Back to Performance</button>
+          </div>
           <div id="ag-host-list" class="space-y-2"></div>
         </div>
 
-        <!-- Recruit / Join Tab -->
-        <div id="ag-tab-recruit" class="hidden space-y-2.5">
-          <div class="rounded-xl bg-slate-800/70 border border-cyan-400/25 p-3 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-[11px] font-bold text-cyan-200">Agency Invite Code</div>
-              <div class="text-xs font-black text-white">AG-8801 · 15% Host Bonus</div>
-            </div>
-            <button id="copy-agency-code-btn" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[11px] font-black">Copy Code</button>
+        <!-- Tab: Recruit / Invite -->
+        <div id="ag-tab-recruit" class="hidden rounded-3xl bg-white p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-gray-900">Invite Host / Sub-Agent</span>
+            <button type="button" data-ag-tab="performance" class="ag-tab-btn text-[11px] font-bold text-orange-500">← Back</button>
           </div>
-          <form id="ag-add-host-form" class="rounded-xl bg-slate-800/70 border border-white/10 p-3 space-y-2">
-            <div class="text-[11px] font-bold text-amber-300">Add Host / Sub-Agent</div>
-            <input id="ag-host-name" type="text" required maxlength="24" placeholder="Host Name (e.g. DJ Kai)" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
+          <div class="rounded-xl bg-orange-50 border border-orange-200 p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-orange-900">Agency Invite Code</div>
+              <div class="text-xs font-black text-gray-900">000000</div>
+            </div>
+            <button id="copy-agency-code-btn" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-[11px] font-black">Copy Code</button>
+          </div>
+          <form id="ag-add-host-form" class="space-y-2">
+            <input id="ag-host-name" type="text" required maxlength="24" placeholder="Host Name" class="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-900" />
             <div class="grid grid-cols-2 gap-2">
-              <input id="ag-host-uid" type="text" required pattern="\d{6}" maxlength="6" placeholder="6-Digit User ID" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
-              <select id="ag-host-role" class="w-full px-2.5 py-2 rounded-lg bg-slate-950/70 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400">
+              <input id="ag-host-uid" type="text" required pattern="\d{6}" maxlength="6" placeholder="6-Digit User ID" class="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-900" />
+              <select id="ag-host-role" class="w-full px-2.5 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-900">
                 <option value="Host">Voice Host</option>
                 <option value="Sub-Agent">Sub-Agent</option>
               </select>
             </div>
-            <button type="submit" class="w-full py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-black shadow">Add to Agency Roster</button>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-black shadow">Add to Roster</button>
           </form>
         </div>
 
-        <!-- Payouts Tab -->
-        <div id="ag-tab-payouts" class="hidden space-y-2.5">
-          <div class="rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-400/40 p-3 flex items-center justify-between">
-            <div>
-              <div class="text-[10px] text-amber-200">Available Agency Commission</div>
-              <div id="ag-available-payout" class="text-base font-black text-amber-300 tabular-nums">0 🪙</div>
-            </div>
-            <button id="ag-withdraw-btn" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-black shadow">Withdraw</button>
+        <!-- Tab: Payouts -->
+        <div id="ag-tab-payouts" class="hidden rounded-3xl bg-white p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-gray-900">Commission Payouts</span>
+            <button type="button" data-ag-tab="performance" class="ag-tab-btn text-[11px] font-bold text-orange-500">← Back</button>
           </div>
-          <div id="ag-payout-status" class="hidden rounded-lg bg-emerald-500/20 border border-emerald-400/40 px-3 py-2 text-[11px] text-emerald-200 font-semibold"></div>
-          <div class="text-[11px] font-bold text-slate-300">Recent Payout Requests</div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] text-amber-900">Available Commission</div>
+              <div id="ag-available-payout" class="text-base font-black text-orange-600 tabular-nums">0 🪙</div>
+            </div>
+            <button id="ag-withdraw-btn" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-[11px] font-black shadow">Withdraw</button>
+          </div>
+          <div id="ag-payout-status" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-700 font-semibold"></div>
           <div id="ag-payout-history" class="space-y-1.5"></div>
         </div>
       </div>
@@ -2219,16 +2451,10 @@
   // --- AGENCY CENTER ---
   const agencyState = {
     code: "AG-8801",
-    tab: "roster",
+    tab: "performance",
     claimedComm: 0,
-    hosts: [
-      { id: "880102", name: "DJ Kai", role: "Voice Host", status: "Live", diamonds: 42500 },
-      { id: "880219", name: "Lucky Mia", role: "Voice Host", status: "Online", diamonds: 31800 },
-      { id: "880344", name: "Vocal Sam", role: "Sub-Agent", status: "Offline", diamonds: 18400 }
-    ],
-    payouts: [
-      { date: "2026-12-01", amount: 8500, status: "Paid" }
-    ]
+    hosts: [],
+    payouts: []
   };
 
   try {
@@ -2255,8 +2481,14 @@
     const totalDiamonds = agencyState.hosts.reduce((sum, h) => sum + (h.diamonds || 0), 0);
     const totalComm = Math.floor(totalDiamonds * 0.15);
     const available = Math.max(0, totalComm - agencyState.claimedComm);
+    const hostCount = agencyState.hosts.filter(h => h.role !== "Sub-Agent").length;
+    const agentCount = agencyState.hosts.filter(h => h.role === "Sub-Agent").length;
 
-    document.getElementById("ag-kpi-hosts").textContent = String(agencyState.hosts.length);
+    document.getElementById("ag-kpi-hosts").textContent = String(hostCount);
+    const agentsEl = document.getElementById("ag-kpi-agents");
+    if (agentsEl) agentsEl.textContent = String(agentCount);
+    const totalMemEl = document.getElementById("ag-total-members");
+    if (totalMemEl) totalMemEl.textContent = String(agencyState.hosts.length);
     document.getElementById("ag-kpi-diamonds").textContent = totalDiamonds.toLocaleString();
     document.getElementById("ag-kpi-comm").textContent = totalComm.toLocaleString();
     document.getElementById("ag-available-payout").textContent = available.toLocaleString() + " 🪙";
@@ -2291,15 +2523,9 @@
       </div>
     `).join("");
 
-    document.querySelectorAll(".ag-tab-btn").forEach(btn => {
-      const active = btn.dataset.agTab === agencyState.tab;
-      btn.className = active
-        ? "ag-tab-btn py-1.5 rounded-lg bg-orange-500 text-white text-[11px] font-bold transition"
-        : "ag-tab-btn py-1.5 rounded-lg text-slate-300 text-[11px] font-bold transition";
+    ["performance", "event", "rules", "roster", "recruit", "payouts"].forEach(k => {
+      document.getElementById("ag-tab-" + k)?.classList.toggle("hidden", agencyState.tab !== k);
     });
-    document.getElementById("ag-tab-roster").classList.toggle("hidden", agencyState.tab !== "roster");
-    document.getElementById("ag-tab-recruit").classList.toggle("hidden", agencyState.tab !== "recruit");
-    document.getElementById("ag-tab-payouts").classList.toggle("hidden", agencyState.tab !== "payouts");
   }
 
   document.getElementById("agency-center-btn").addEventListener("click", () => {
