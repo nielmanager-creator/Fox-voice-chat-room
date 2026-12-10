@@ -3,6 +3,7 @@ const ASSETS = [
   "/Fox-voice-chat-room/",
   "/Fox-voice-chat-room/index.html",
   "/Fox-voice-chat-room/jackpot_hero.html",
+  "/Fox-voice-chat-room/privacy-policy.html",
   "/Fox-voice-chat-room/manifest.webmanifest",
   "/Fox-voice-chat-room/icon-192.png",
   "/Fox-voice-chat-room/icon-512.png"
