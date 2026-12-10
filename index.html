@@ -159,6 +159,9 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(120, 80, 180, 0.25); border-radius: 9999px; }
   </style>
+  <link rel="canonical" href="https://nielmanager-creator.github.io/Fox-voice-chat-room/" />
+  <meta property="og:title" content="FOX VOICE CHAT" />
+  <meta property="og:url" content="https://nielmanager-creator.github.io/Fox-voice-chat-room/" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#f97316" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3791,7 +3794,7 @@
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js", { scope: "/Fox-voice-chat-room/" }).catch(() => {});
     });
   }
 </script>

@@ -1,5 +1,11 @@
-const CACHE_NAME = "fox-voice-chat-v1";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE_NAME = "fox-voice-chat-v2";
+const ASSETS = [
+  "/Fox-voice-chat-room/",
+  "/Fox-voice-chat-room/index.html",
+  "/Fox-voice-chat-room/manifest.webmanifest",
+  "/Fox-voice-chat-room/icon-192.png",
+  "/Fox-voice-chat-room/icon-512.png"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -1,8 +1,10 @@
 {
+  "id": "/Fox-voice-chat-room/",
   "name": "FOX VOICE CHAT",
   "short_name": "FOX Voice",
   "description": "Live Voice Chat, Couple Rooms, Karaoke, VIP & Jackpot Hero Party App",
-  "start_url": "./index.html",
+  "start_url": "/Fox-voice-chat-room/",
+  "scope": "/Fox-voice-chat-room/",
   "display": "standalone",
   "background_color": "#0b1324",
   "theme_color": "#f97316",
