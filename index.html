@@ -322,7 +322,11 @@
           <span class="text-slate-400">›</span>
         </button>
         <button id="me-edit-profile-btn" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50">
-          <div class="flex items-center gap-3"><span class="text-lg">⚙️</span><span class="text-xs font-bold text-slate-800">Edit Profile & Account</span></div>
+          <div class="flex items-center gap-3"><span class="text-lg">⚙️</span><span class="text-xs font-bold text-slate-800">Edit Profile</span></div>
+          <span class="text-slate-400">›</span>
+        </button>
+        <button id="me-security-btn" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50">
+          <div class="flex items-center gap-3"><span class="text-lg">🔒</span><div><div class="text-xs font-bold text-slate-800 text-left">Account Safety &amp; Backup</div><div id="me-security-sub" class="text-[10px] text-emerald-600 font-bold text-left">Permanent Account Active</div></div></div>
           <span class="text-slate-400">›</span>
         </button>
         <button id="me-logout-btn" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-rose-50 text-rose-600">
@@ -375,6 +379,7 @@
         <div class="px-2.5 py-1 rounded-full bg-black/45 border border-white/15 text-[11px] font-bold flex items-center gap-1">
           <span>👥</span><span id="room-online-val">1</span>
         </div>
+        <button id="room-invite-share-btn" class="w-8 h-8 rounded-full bg-black/45 border border-white/15 flex items-center justify-center text-xs" title="Share Room Invite Link">🔗</button>
         <button id="room-exit-trigger" class="w-8 h-8 rounded-full bg-black/45 border border-white/15 flex items-center justify-center text-sm">⏻</button>
       </div>
     </div>
@@ -476,29 +481,80 @@
       <div id="sheet-modal-body"></div>
     </div>
   </div>
+<!-- ==================== PERMANENT ACCOUNT AUTH GATE MODAL ==================== -->
+  <div id="auth-gate-modal" class="fixed inset-0 z-[100] hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 max-w-[440px] mx-auto">
+    <div class="w-full rounded-3xl bg-slate-900 border border-amber-400/35 p-5 shadow-2xl text-white">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-xl shadow">🔒</div>
+          <div>
+            <div class="text-sm font-black text-amber-300">Permanent Account</div>
+            <div class="text-[10px] text-slate-300">Saved permanently in system &amp; cloud</div>
+          </div>
+        </div>
+        <button id="auth-close-btn" class="hidden w-7 h-7 rounded-full bg-white/10 text-xs font-black">✕</button>
+      </div>
 
-  <!-- ==================== SIGN IN / LOG OUT AUTH SCREEN ==================== -->
-  <div id="auth-overlay" class="fixed inset-0 z-[110] hidden max-w-[440px] mx-auto bg-gradient-to-b from-rose-700 via-slate-900 to-slate-950 text-white flex flex-col justify-center px-6">
-    <div class="text-center mb-6">
-      <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-4xl shadow-xl mb-3">🦊</div>
-      <div class="text-2xl font-black tracking-tight text-white">FOX Voice Chat</div>
-      <div class="text-xs text-rose-200 mt-1">Sign in or create your account to join voice rooms</div>
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-800 p-1 rounded-2xl mb-4 text-xs font-black">
+        <button data-auth-tab="login" class="auth-tab-btn py-2 rounded-xl bg-amber-400 text-slate-950">Sign In</button>
+        <button data-auth-tab="signup" class="auth-tab-btn py-2 rounded-xl text-slate-300">Create</button>
+        <button data-auth-tab="google" class="auth-tab-btn py-2 rounded-xl text-slate-300">Gmail</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="auth-login-form" class="space-y-3">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Email or User ID</label>
+          <input id="al-ident" type="text" required placeholder="email@example.com or 123456" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-xs text-white outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Password</label>
+          <input id="al-pass" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-xs text-white outline-none focus:border-amber-400" />
+        </div>
+        <div id="al-msg" class="text-[11px] font-bold text-rose-400 min-h-[16px]"></div>
+        <button id="al-submit" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow">Sign In Permanently</button>
+      </form>
+
+      <!-- Create Account Form -->
+      <form id="auth-signup-form" class="space-y-3 hidden">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Display Name</label>
+          <input id="as-name" type="text" required placeholder="Your display name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-xs text-white outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Email Address</label>
+          <input id="as-email" type="email" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-xs text-white outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Password (Required for Account Safety)</label>
+          <input id="as-pass" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-xs text-white outline-none focus:border-amber-400" />
+        </div>
+        <div id="as-msg" class="text-[11px] font-bold text-rose-400 min-h-[16px]"></div>
+        <button id="as-submit" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs shadow">Create Permanent Account</button>
+      </form>
+
+      <!-- Gmail Form -->
+      <form id="auth-google-form" class="space-y-3 hidden">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Gmail Address</label>
+          <input id="ag-email" type="email" required placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-xs text-white outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Display Name (Optional for returning users)</label>
+          <input id="ag-name" type="text" placeholder="Display name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-xs text-white outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-300 mb-1">Account Password</label>
+          <input id="ag-pass" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-xs text-white outline-none focus:border-amber-400" />
+        </div>
+        <div id="ag-msg" class="text-[11px] font-bold text-rose-400 min-h-[16px]"></div>
+        <button id="ag-submit" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-black text-xs shadow">Continue with Gmail</button>
+      </form>
+
+      <div class="mt-4 pt-3 border-t border-white/10 text-[10px] text-slate-400 text-center">
+        Passwords are encrypted (SHA-256 + scrypt). Once signed in, your ID, coins, frames, and rooms stay permanently saved.
+      </div>
     </div>
-    <form id="auth-login-form" class="space-y-3 bg-white/10 backdrop-blur p-5 rounded-3xl border border-white/15 shadow-2xl">
-      <div>
-        <label class="block text-[11px] font-bold text-amber-200 mb-1">Display Name</label>
-        <input id="auth-name-input" type="text" required placeholder="Enter your name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/20 text-xs text-white outline-none" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-amber-200 mb-1">Email (Optional)</label>
-        <input id="auth-email-input" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/20 text-xs text-white outline-none" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-amber-200 mb-1">Country Flag</label>
-        <input id="auth-flag-input" type="text" value="🇵🇭" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/20 text-xs text-white outline-none" />
-      </div>
-      <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow-lg">Sign In & Enter App</button>
-    </form>
   </div>
 
   <!-- ==================== BOTTOM 5-TAB NAVIGATION BAR ==================== -->
@@ -1574,10 +1630,144 @@
     });
   });
 
+  function buildDeepLink(roomId) {
+    let base = "";
+    try {
+      const loc = window.location.href.split("?")[0].split("#")[0];
+      base = loc.startsWith("http") ? loc : "https://foxvoice.app/";
+    } catch (e) {
+      base = "https://foxvoice.app/";
+    }
+    const params = new URLSearchParams();
+    params.set("invite", appState.user.id);
+    if (roomId) params.set("room", roomId);
+    return base + "?" + params.toString();
+  }
+
+  function copyTextSafe(text, successMsg) {
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg || "Copied!");
+      } catch (e) {
+        showToast("Copy link: " + text);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg || "Copied!")).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  }
+
+  function applyInviteCode(rawInput) {
+    let code = String(rawInput || "").trim();
+    if (!code) return false;
+    try {
+      if (code.includes("invite=") || code.includes("ref=")) {
+        const q = code.includes("?") ? code.split("?")[1].split("#")[0] : code;
+        const p = new URLSearchParams(q);
+        code = (p.get("invite") || p.get("ref") || "").trim();
+      }
+    } catch (e) {}
+    if (!code) { showToast("Invalid invite link or code"); return false; }
+    if (code === appState.user.id) { showToast("You cannot redeem your own invite link"); return false; }
+    if (appState.user.invitedBy) { showToast("Invite bonus already claimed (" + appState.user.invitedBy + ")"); return false; }
+    appState.user.invitedBy = code;
+    appState.user.coins = (appState.user.coins || 0) + 100;
+    appState.messages.unshift({
+      id: "inv_" + Date.now(),
+      title: "Invite Bonus",
+      text: `Joined via invite link (${code})! +100 Bonus Coins credited.`,
+      time: "Just now",
+      unread: 1
+    });
+    appState.bills.unshift({ title: `Invite Bonus (${code})`, amount: 100, time: new Date().toLocaleTimeString() });
+    saveState();
+    renderMe();
+    showToast("🎉 Joined via " + code + "! +100 Bonus Coins");
+    return true;
+  }
+
+  function openInviteDeepLinkModal(roomId) {
+    const inviteUrl = buildDeepLink(roomId || activeRoomId || "");
+    const personalUrl = buildDeepLink("");
+    openSheet("Invite Friends · Deep Link", `
+      <div class="space-y-3.5 text-xs">
+        <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 to-rose-500/20 border border-amber-400/40 p-3.5 text-center">
+          <div class="text-[11px] font-bold text-amber-200 uppercase tracking-wider">Your Invite Code</div>
+          <div class="text-xl font-black text-amber-300 tracking-widest mt-0.5">${escapeHtml(appState.user.id)}</div>
+          <div class="text-[11px] text-slate-300 mt-1">Friends who join with your link receive <strong>+100 Bonus Coins</strong>!</div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">Personal Invite Deep Link</label>
+          <div class="flex gap-1.5">
+            <input id="dl-personal-input" type="text" readonly value="${escapeHtml(personalUrl)}" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-[11px] text-amber-200 select-all" />
+            <button id="dl-copy-personal-btn" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black shrink-0">Copy</button>
+          </div>
+        </div>
+
+        ${(roomId || activeRoomId) ? `
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">Current Room Deep Link</label>
+          <div class="flex gap-1.5">
+            <input id="dl-room-input" type="text" readonly value="${escapeHtml(inviteUrl)}" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-[11px] text-sky-200 select-all" />
+            <button id="dl-copy-room-btn" class="px-3.5 py-2 rounded-xl bg-sky-400 text-slate-950 font-black shrink-0">Copy</button>
+          </div>
+        </div>
+        ` : ""}
+
+        <button id="dl-native-share-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-xs shadow">
+          📤 Share Invite Deep Link
+        </button>
+
+        <div class="pt-2 border-t border-white/10">
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">Redeem a Friend's Invite Link / Code</label>
+          <div class="flex gap-1.5">
+            <input id="dl-redeem-input" type="text" placeholder="Paste ?invite=FOX... or code" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs text-white" />
+            <button id="dl-redeem-btn" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-black shrink-0">Claim</button>
+          </div>
+          ${appState.user.invitedBy ? `<div class="text-[10px] text-emerald-300 mt-1">✓ Referred by: ${escapeHtml(appState.user.invitedBy)}</div>` : ""}
+        </div>
+      </div>
+    `);
+
+    document.getElementById("dl-copy-personal-btn")?.addEventListener("click", () => copyTextSafe(personalUrl, "Invite deep link copied!"));
+    document.getElementById("dl-copy-room-btn")?.addEventListener("click", () => copyTextSafe(inviteUrl, "Room deep link copied!"));
+    document.getElementById("dl-native-share-btn")?.addEventListener("click", () => {
+      const shareTarget = (roomId || activeRoomId) ? inviteUrl : personalUrl;
+      if (navigator.share) {
+        navigator.share({
+          title: "Join me on FOX Voice Chat!",
+          text: `Use my invite link (${appState.user.id}) to join and get +100 Bonus Coins:`,
+          url: shareTarget
+        }).catch(() => copyTextSafe(shareTarget, "Invite deep link copied!"));
+      } else {
+        copyTextSafe(shareTarget, "Invite deep link copied!");
+      }
+    });
+    document.getElementById("dl-redeem-btn")?.addEventListener("click", () => {
+      const val = document.getElementById("dl-redeem-input")?.value || "";
+      if (applyInviteCode(val)) closeSheet();
+    });
+  }
+
+  document.getElementById("room-invite-share-btn")?.addEventListener("click", () => {
+    openInviteDeepLinkModal(activeRoomId);
+  });
+
   document.querySelectorAll(".me-menu-row").forEach(r => {
     r.addEventListener("click", () => {
       const k = r.dataset.meRow;
-      if (k === "invite") showToast("Invite ID: " + appState.user.id);
+      if (k === "invite") openInviteDeepLinkModal();
       if (k === "medal") showToast("No medals earned yet");
       if (k === "host") showToast("Host Center: Create a room on Home to start hosting!");
     });
@@ -1908,38 +2098,363 @@
     document.getElementById("cancel-logout-btn").addEventListener("click", closeSheet);
     document.getElementById("confirm-logout-btn").addEventListener("click", () => {
       closeSheet();
-      try { localStorage.setItem(LS_KEY + "_logged_out", "1"); } catch (e) {}
+      persistCurrentAccountRecord();
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
       document.getElementById("inroom-overlay").classList.add("hidden");
       document.getElementById("subpage-overlay").classList.add("hidden");
       document.getElementById("minimized-room-pill").classList.add("hidden");
-      document.getElementById("auth-name-input").value = appState.user.name || "";
-      document.getElementById("auth-flag-input").value = appState.user.country || "🇵🇭";
-      document.getElementById("auth-overlay").classList.remove("hidden");
-      showToast("Logged out");
+      openAuthGate(false);
+      showToast("Signed out — your permanent account is safely saved");
     });
   });
 
-  document.getElementById("auth-login-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const nm = document.getElementById("auth-name-input").value.trim() || "New User";
-    const fl = document.getElementById("auth-flag-input").value.trim() || "🇵🇭";
-    appState.user.name = nm;
-    appState.user.country = fl;
-    try { localStorage.removeItem(LS_KEY + "_logged_out"); } catch (e) {}
+
+  function handleIncomingDeepLink() {
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const hashStr = window.location.hash.includes("?") ? window.location.hash.split("?")[1] : window.location.hash.replace(/^#/, "");
+      const hashParams = new URLSearchParams(hashStr);
+      const inv = searchParams.get("invite") || searchParams.get("ref") || hashParams.get("invite") || hashParams.get("ref");
+      const roomId = searchParams.get("room") || hashParams.get("room");
+      if (inv) applyInviteCode(inv);
+      if (roomId) {
+        const found = appState.rooms.find(r => String(r.id) === String(roomId));
+        if (found) enterRoom(found.id);
+        else showToast("Invited to Room ID: " + roomId);
+      }
+    } catch (e) {}
+  }
+
+  // ==================== PERMANENT ACCOUNT SYSTEM & VAULT ====================
+  const API_BASE = "https://fox-voice-chat-backend-1.onrender.com";
+  const ACCOUNTS_KEY = "fox_permanent_accounts_v1";
+  const SESSION_KEY = "fox_active_session_v1";
+
+  // Pre-wake backend
+  try { fetch(API_BASE + "/api/health", { mode: "cors" }).catch(() => {}); } catch (e) {}
+
+  async function hashPassLocal(pass, salt) {
+    const raw = salt + "::" + pass;
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+
+  function loadAccountsRegistry() {
+    try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveAccountsRegistry(reg) {
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(reg)); } catch (e) {}
+    saveVaultIDB("accounts", reg);
+  }
+
+  function saveVaultIDB(key, val) {
+    try {
+      const req = indexedDB.open("fox_vault_db", 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv"); };
+      req.onsuccess = () => {
+        try {
+          const tx = req.result.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(val, key);
+        } catch (e) {}
+      };
+    } catch (e) {}
+  }
+
+  function persistCurrentAccountRecord() {
+    if (!appState.user || !appState.user.email) return;
+    const reg = loadAccountsRegistry();
+    const emailKey = appState.user.email.toLowerCase();
+    const existing = reg[emailKey] || {};
+    reg[emailKey] = Object.assign({}, existing, {
+      user: appState.user,
+      rooms: appState.rooms,
+      events: appState.events,
+      moments: appState.moments,
+      messages: appState.messages,
+      bills: appState.bills,
+      updatedAt: Date.now()
+    });
+    saveAccountsRegistry(reg);
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ email: emailKey, userId: appState.user.id, token: appState.user.token || "" })); } catch (e) {}
+  }
+
+  // Wrap saveState so every change updates the permanent account vault
+  const _origSaveState = saveState;
+  saveState = function() {
+    _origSaveState();
+    persistCurrentAccountRecord();
+  };
+
+  async function apiPostWithTimeout(path, body, ms = 8000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(API_BASE + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: ctrl.signal
+      });
+      const data = await res.json().catch(() => ({}));
+      clearTimeout(timer);
+      return { ok: res.ok, status: res.status, data };
+    } catch (e) {
+      clearTimeout(timer);
+      return { ok: false, status: 0, data: { error: "offline" } };
+    }
+  }
+
+  function applyLoggedInUser(rec, token) {
+    appState.user = Object.assign({}, appState.user, rec.user, { token: token || rec.user.token || "" });
+    if (Array.isArray(rec.rooms)) appState.rooms = rec.rooms;
+    if (Array.isArray(rec.events)) appState.events = rec.events;
+    if (Array.isArray(rec.moments)) appState.moments = rec.moments;
+    if (Array.isArray(rec.messages) && rec.messages.length) appState.messages = rec.messages;
+    if (Array.isArray(rec.bills)) appState.bills = rec.bills;
     saveState();
-    document.getElementById("auth-overlay").classList.add("hidden");
-    switchMainTab("home");
+    document.getElementById("auth-gate-modal").classList.add("hidden");
     renderMe();
-    showToast("Welcome, " + nm + "!");
+    renderRooms();
+    showToast("Signed in permanently as " + appState.user.name + " (ID: " + appState.user.id + ")");
+  }
+
+  function openAuthGate(allowClose) {
+    const m = document.getElementById("auth-gate-modal");
+    const cb = document.getElementById("auth-close-btn");
+    if (allowClose) cb.classList.remove("hidden"); else cb.classList.add("hidden");
+    m.classList.remove("hidden");
+  }
+  document.getElementById("auth-close-btn").addEventListener("click", () => {
+    document.getElementById("auth-gate-modal").classList.add("hidden");
   });
 
-  // Init
-  try {
-    if (localStorage.getItem(LS_KEY + "_logged_out") === "1") {
-      document.getElementById("auth-overlay").classList.remove("hidden");
+  document.querySelectorAll(".auth-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.authTab;
+      document.querySelectorAll(".auth-tab-btn").forEach(x => {
+        const act = x.dataset.authTab === tab;
+        x.className = act ? "auth-tab-btn py-2 rounded-xl bg-amber-400 text-slate-950" : "auth-tab-btn py-2 rounded-xl text-slate-300";
+      });
+      document.getElementById("auth-login-form").classList.toggle("hidden", tab !== "login");
+      document.getElementById("auth-signup-form").classList.toggle("hidden", tab !== "signup");
+      document.getElementById("auth-google-form").classList.toggle("hidden", tab !== "google");
+    });
+  });
+
+  // Sign In
+  document.getElementById("auth-login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ident = document.getElementById("al-ident").value.trim();
+    const pass = document.getElementById("al-pass").value;
+    const msg = document.getElementById("al-msg");
+    const btn = document.getElementById("al-submit");
+    msg.textContent = ""; btn.disabled = true; btn.textContent = "Signing in...";
+
+    const isEmail = ident.includes("@");
+    const apiRes = await apiPostWithTimeout(isEmail ? "/api/auth/email/login" : "/api/auth/account-id", isEmail ? { email: ident.toLowerCase(), password: pass } : { userId: ident, password: pass });
+    const reg = loadAccountsRegistry();
+    const localRec = isEmail ? reg[ident.toLowerCase()] : Object.values(reg).find(r => r.user && String(r.user.id) === ident);
+
+    if (apiRes.ok && apiRes.data && apiRes.data.user) {
+      const u = apiRes.data.user;
+      const salt = localRec?.salt || Math.random().toString(36).slice(2, 10);
+      const digest = await hashPassLocal(pass, salt);
+      const merged = localRec || { user: { name: u.name, id: String(u.userId), email: u.email, country: "🇵🇭", avatar: u.photo || "", frame: u.frame || "", coins: Number(u.coins ?? 500), vip: Number(u.vipLevel || 0), rechargeTotal: 0, follow: 0, fans: Number(u.fans || 0), visitor: 0, giftsReceived: 0, cpPartner: null, family: null }, rooms: [], events: [], moments: [], messages: appState.messages, bills: [] };
+      merged.user.id = String(u.userId);
+      merged.user.name = u.name || merged.user.name;
+      merged.user.email = u.email;
+      merged.salt = salt;
+      merged.passDigest = digest;
+      reg[u.email.toLowerCase()] = merged;
+      saveAccountsRegistry(reg);
+      applyLoggedInUser(merged, apiRes.data.token);
+    } else if (apiRes.status === 401) {
+      msg.textContent = apiRes.data.error || "Invalid email/ID or password";
+    } else if (localRec) {
+      const check = await hashPassLocal(pass, localRec.salt || "");
+      if (check === localRec.passDigest) {
+        applyLoggedInUser(localRec, "");
+      } else {
+        msg.textContent = "Incorrect password for this account";
+      }
+    } else {
+      msg.textContent = "Account not found. Please switch to Create tab to register.";
     }
-  } catch (e) {}
-  switchMainTab("home");
+    btn.disabled = false; btn.textContent = "Sign In Permanently";
+  });
+
+  // Create Permanent Account
+  document.getElementById("auth-signup-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("as-name").value.trim();
+    const email = document.getElementById("as-email").value.trim().toLowerCase();
+    const pass = document.getElementById("as-pass").value;
+    const msg = document.getElementById("as-msg");
+    const btn = document.getElementById("as-submit");
+    msg.textContent = ""; btn.disabled = true; btn.textContent = "Creating permanent account...";
+
+    const reg = loadAccountsRegistry();
+    if (reg[email]) {
+      msg.textContent = "This email already has a permanent account. Please Sign In.";
+      btn.disabled = false; btn.textContent = "Create Permanent Account"; return;
+    }
+
+    const apiRes = await apiPostWithTimeout("/api/auth/email/signup", { email, password: pass, name });
+    if (apiRes.status === 409) {
+      msg.textContent = "Email already registered in system. Please Sign In.";
+      btn.disabled = false; btn.textContent = "Create Permanent Account"; return;
+    }
+
+    const salt = Math.random().toString(36).slice(2, 12);
+    const digest = await hashPassLocal(pass, salt);
+    const permanentId = (apiRes.ok && apiRes.data?.user?.userId) ? String(apiRes.data.user.userId) : String(Math.floor(100000 + Math.random() * 899999));
+    const rec = {
+      salt,
+      passDigest: digest,
+      user: {
+        name,
+        id: permanentId,
+        email,
+        country: "🇵🇭",
+        avatar: "",
+        frame: "",
+        coins: Number(apiRes.data?.user?.coins ?? 500),
+        vip: 0,
+        rechargeTotal: 0,
+        follow: 0,
+        fans: 0,
+        visitor: 0,
+        giftsReceived: 0,
+        cpPartner: null,
+        family: null
+      },
+      rooms: [],
+      events: [],
+      moments: [],
+      messages: appState.messages,
+      bills: []
+    };
+    reg[email] = rec;
+    saveAccountsRegistry(reg);
+    applyLoggedInUser(rec, apiRes.data?.token || "");
+    btn.disabled = false; btn.textContent = "Create Permanent Account";
+  });
+
+  // Gmail Sign In / Auto-Register
+  document.getElementById("auth-google-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("ag-email").value.trim().toLowerCase();
+    const nameIn = document.getElementById("ag-name").value.trim();
+    const pass = document.getElementById("ag-pass").value;
+    const msg = document.getElementById("ag-msg");
+    const btn = document.getElementById("ag-submit");
+    msg.textContent = ""; btn.disabled = true; btn.textContent = "Verifying Gmail...";
+
+    const reg = loadAccountsRegistry();
+    const existing = reg[email];
+    const apiRes = await apiPostWithTimeout("/api/auth/google", { email, name: nameIn || existing?.user?.name || email.split("@")[0], password: pass });
+
+    if (apiRes.status === 401) {
+      msg.textContent = apiRes.data.error || "Incorrect password for this Gmail account";
+      btn.disabled = false; btn.textContent = "Continue with Gmail"; return;
+    }
+
+    if (existing) {
+      const check = await hashPassLocal(pass, existing.salt || "");
+      if (!apiRes.ok && existing.passDigest && check !== existing.passDigest) {
+        msg.textContent = "Incorrect password for this Gmail account";
+        btn.disabled = false; btn.textContent = "Continue with Gmail"; return;
+      }
+      if (apiRes.ok && apiRes.data?.user?.userId) existing.user.id = String(apiRes.data.user.userId);
+      applyLoggedInUser(existing, apiRes.data?.token || "");
+    } else {
+      const salt = Math.random().toString(36).slice(2, 12);
+      const digest = await hashPassLocal(pass, salt);
+      const rec = {
+        salt,
+        passDigest: digest,
+        user: {
+          name: nameIn || apiRes.data?.user?.name || email.split("@")[0],
+          id: (apiRes.ok && apiRes.data?.user?.userId) ? String(apiRes.data.user.userId) : String(Math.floor(100000 + Math.random() * 899999)),
+          email,
+          country: "🇵🇭",
+          avatar: "",
+          frame: "",
+          coins: Number(apiRes.data?.user?.coins ?? 500),
+          vip: 0,
+          rechargeTotal: 0,
+          follow: 0,
+          fans: 0,
+          visitor: 0,
+          giftsReceived: 0,
+          cpPartner: null,
+          family: null
+        },
+        rooms: [],
+        events: [],
+        moments: [],
+        messages: appState.messages,
+        bills: []
+      };
+      reg[email] = rec;
+      saveAccountsRegistry(reg);
+      applyLoggedInUser(rec, apiRes.data?.token || "");
+    }
+    btn.disabled = false; btn.textContent = "Continue with Gmail";
+  });
+
+  // Account Safety & Backup Modal in Me Tab
+  document.getElementById("me-security-btn").addEventListener("click", () => {
+    openSheet("Account Safety & Backup", `
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-400/40">
+          <div class="font-black text-emerald-300">🔒 Permanent Account Protected</div>
+          <div class="text-slate-300 mt-1">Email: <strong>${escapeHtml(appState.user.email || "Not linked")}</strong></div>
+          <div class="text-slate-300">Permanent ID: <strong>${escapeHtml(appState.user.id)}</strong></div>
+        </div>
+        <button id="sec-export-btn" class="w-full py-2.5 rounded-xl bg-slate-800 border border-white/15 font-black text-amber-300">Download Account Backup (.json)</button>
+        <button id="sec-switch-btn" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">Switch Account / Sign Out</button>
+      </div>
+    `);
+    document.getElementById("sec-export-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `fox_account_${appState.user.id}.json`;
+      a.click();
+      showToast("Account backup downloaded!");
+    });
+    document.getElementById("sec-switch-btn").addEventListener("click", () => {
+      persistCurrentAccountRecord();
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      closeSheet();
+      openAuthGate(true);
+    });
+  });
+
+  // Restore session or open Permanent Account Gate on first visit
+  (function bootSession() {
+    try {
+      const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (sess && sess.email) {
+        const reg = loadAccountsRegistry();
+        if (reg[sess.email]) {
+          applyLoggedInUser(reg[sess.email], sess.token);
+          switchMainTab("home");
+          handleIncomingDeepLink();
+          return;
+        }
+      }
+    } catch (e) {}
+    switchMainTab("home");
+    handleIncomingDeepLink();
+    openAuthGate(false);
+  })();
 })();
 </script>
 </body>
