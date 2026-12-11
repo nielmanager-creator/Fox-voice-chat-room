@@ -105,6 +105,24 @@
       80% { transform: translateY(-8px) scale(1); opacity: 1; }
       100% { transform: translateY(-35px) scale(0.92); opacity: 0; }
     }
+    @keyframes giftCenterPop {
+      0% { transform: scale(0.45); opacity: 0; }
+      35% { transform: scale(1.16); opacity: 1; }
+      65% { transform: scale(0.96); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes giftFlyUp {
+      0% { transform: translate(0, 60px) scale(0.6); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(var(--tx, -40px), -170px) scale(0.95); opacity: 0; }
+    }
+    @keyframes comboBannerIn {
+      0% { transform: translateX(-110%); opacity: 0; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    .gift-center-pop { animation: giftCenterPop 0.45s cubic-bezier(.22,1,.36,1) both; }
+    .gift-fly-icon { animation: giftFlyUp 1.05s cubic-bezier(.2,.8,.2,1) both; }
+    .combo-banner-in { animation: comboBannerIn 0.28s ease-out both; }
     .gift-float {
       animation: giftFloat 2.6s ease-out forwards;
     }
@@ -725,6 +743,15 @@
     <!-- Animated Entrance / Announcement Banner Toast -->
     <div id="entrance-banner-toast" class="hidden pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px]"></div>
     <div id="gift-overlay" class="hidden pointer-events-none absolute inset-0 z-40 flex items-center justify-center"></div>
+    <!-- Top Purple/Gold Win Banner (Lucky Gift Jackpot) -->
+    <div id="gift-win-banner" class="hidden pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-40 w-[86%] max-w-[380px]"></div>
+    <!-- Left-Side Combo Gift Banner (Avatar + Sender + Gift + xCount) -->
+    <div id="gift-combo-banner" class="hidden pointer-events-none absolute top-44 left-3 z-40"></div>
+    <!-- Bottom-Right Glowing Golden Combo Button -->
+    <button id="gift-combo-btn" type="button" class="hidden absolute bottom-20 right-3.5 z-40 w-16 h-16 rounded-full bg-gradient-to-b from-amber-300 via-orange-500 to-amber-700 border-[3px] border-yellow-200 shadow-[0_0_24px_rgba(251,191,36,0.9)] flex flex-col items-center justify-center active:scale-90 transition">
+      <span id="gift-combo-btn-mult" class="px-1.5 py-0.2 rounded-full bg-rose-600 border border-amber-200 text-[9px] font-black text-white -mt-2 mb-0.5 shadow">x1</span>
+      <span class="text-xs font-black text-white drop-shadow italic tracking-wide">Combo</span>
+    </button>
     <!-- Emoji Burst Layer -->
     <div id="emoji-burst-layer" class="pointer-events-none absolute inset-x-0 bottom-28 z-40 flex justify-center"></div>
 
@@ -4288,18 +4315,85 @@
       document.getElementById("skip-full-gift-btn")?.addEventListener("click", closeFullGift);
       window._giftOverlayTimer = setTimeout(closeFullGift, 11300);
     } else {
-      overlay.className = "pointer-events-none absolute inset-0 z-40 flex items-center justify-center";
+      // Track Combo Streak
+      if (window._lastComboGiftId === gift.id && window._lastComboTarget === seatState.giftTargetName && window._giftComboActive) {
+        window._giftComboCount = (window._giftComboCount || 0) + 1;
+      } else {
+        window._giftComboCount = 1;
+      }
+      window._lastComboGiftId = gift.id;
+      window._lastComboQty = count;
+      window._lastComboTarget = seatState.giftTargetName;
+      window._giftComboActive = true;
+      const comboNum = window._giftComboCount;
+
+      // 1. Top Purple/Gold Win Banner when Lucky Gift hits Win
+      const winBanner = document.getElementById("gift-win-banner");
+      if (winBanner && jackpotWin > 0) {
+        if (window._winBannerTimer) clearTimeout(window._winBannerTimer);
+        winBanner.innerHTML = `
+          <div class="gift-center-pop rounded-full bg-gradient-to-r from-purple-900/95 via-fuchsia-700/95 to-purple-900/95 border-2 border-amber-300 px-4 py-1.5 shadow-[0_0_24px_rgba(217,70,239,0.8)] flex items-center justify-center gap-2">
+            <span class="text-base">👑</span>
+            <span class="text-sm font-black text-amber-300 italic drop-shadow">Win</span>
+            <span class="text-xs font-black text-white bg-black/40 px-2.5 py-0.5 rounded-full border border-amber-300/60">🪙 x${jackpotWin.toLocaleString()}</span>
+          </div>
+        `;
+        winBanner.classList.remove("hidden");
+        window._winBannerTimer = setTimeout(() => winBanner.classList.add("hidden"), 2800);
+      }
+
+      // 2. Left-Side Combo Pill Banner ([Avatar] Sender / Gift [Icon] xCombo)
+      const comboBanner = document.getElementById("gift-combo-banner");
+      if (comboBanner) {
+        if (window._comboBannerTimer) clearTimeout(window._comboBannerTimer);
+        const avHtml = profileState.photo
+          ? `<img src="${escapeHtml(profileState.photo)}" class="w-8 h-8 rounded-full object-cover border border-amber-300" alt="Sender" />`
+          : `<div class="w-8 h-8 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black flex items-center justify-center border border-amber-200">${escapeHtml((profileState.name || "FX").slice(0, 2).toUpperCase())}</div>`;
+        comboBanner.innerHTML = `
+          <div class="combo-banner-in flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-950/95 via-rose-900/90 to-black/80 border border-amber-400/70 pl-1 pr-3 py-1 shadow-xl">
+            ${avHtml}
+            <div class="leading-tight min-w-0 max-w-[115px]">
+              <div class="text-[10px] font-black text-white truncate">${escapeHtml(profileState.name || "User")}</div>
+              <div class="text-[9px] font-bold text-amber-200 truncate">Send ${escapeHtml(gift.name)}</div>
+            </div>
+            <img src="${gift.icon}" class="w-8 h-8 rounded-lg object-cover border border-amber-300/70" alt="${escapeHtml(gift.name)}" />
+            <span class="text-lg font-black italic text-amber-300 drop-shadow-[0_2px_6px_rgba(251,191,36,0.9)]">x${comboNum}</span>
+          </div>
+        `;
+        comboBanner.classList.remove("hidden");
+        window._comboBannerTimer = setTimeout(() => comboBanner.classList.add("hidden"), 3200);
+      }
+
+      // 3. Center Gift Pop + Flying Gift Icons Stream
+      overlay.className = "pointer-events-none absolute inset-0 z-40 flex items-center justify-center overflow-hidden";
+      const flyOffsets = ["-65px", "-20px", "25px", "65px"];
+      const flyers = flyOffsets.map((tx, i) => `
+        <img src="${gift.icon}" class="gift-fly-icon absolute w-10 h-10 rounded-xl object-cover shadow-lg border border-amber-300/70" style="--tx:${tx}; animation-delay:${i * 90}ms;" alt="" />
+      `).join("");
       overlay.innerHTML = `
-        <div class="gift-float flex flex-col items-center bg-[#120824]/90 border border-amber-400/50 px-6 py-4 rounded-3xl shadow-2xl">
-          <img src="${gift.icon}" class="w-20 h-20 object-cover rounded-2xl mb-1 drop-shadow-lg" alt="${gift.name}" />
-          <div class="text-xs font-bold text-white">To ${escapeHtml(seatState.giftTargetName)}</div>
-          <div class="text-[11px] font-extrabold text-amber-300 mt-0.5">${count}x ${gift.name} · 🪙${totalCost.toLocaleString()}</div>
-          <div class="text-[10px] font-bold text-pink-300 mt-0.5">+${receivedCharm} Charm/Target (${sharePct}% share)</div>
-          ${jackpotWin > 0 ? `<div class="mt-1 px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black">🍀 JACKPOT ${jackpotMult}x · +🪙${jackpotWin.toLocaleString()}</div>` : ""}
+        <div class="relative flex items-center justify-center">
+          ${flyers}
+          <div class="gift-center-pop flex flex-col items-center">
+            <img src="${gift.icon}" class="w-28 h-28 object-cover rounded-3xl border-2 border-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.85)]" alt="${escapeHtml(gift.name)}" />
+            <div class="mt-1 px-3 py-0.5 rounded-full bg-black/75 border border-amber-400/60 text-[10px] font-black text-amber-200 shadow">To ${escapeHtml(seatState.giftTargetName)} · +${receivedCharm}</div>
+          </div>
         </div>
       `;
       overlay.classList.remove("hidden");
-      window._giftOverlayTimer = setTimeout(() => overlay.classList.add("hidden"), 2600);
+      window._giftOverlayTimer = setTimeout(() => overlay.classList.add("hidden"), 1800);
+
+      // 4. Bottom-Right Glowing Golden Combo Button
+      const comboBtn = document.getElementById("gift-combo-btn");
+      const comboMultEl = document.getElementById("gift-combo-btn-mult");
+      if (comboBtn && comboMultEl) {
+        comboMultEl.textContent = "x" + comboNum;
+        comboBtn.classList.remove("hidden");
+        if (window._comboBtnTimer) clearTimeout(window._comboBtnTimer);
+        window._comboBtnTimer = setTimeout(() => {
+          comboBtn.classList.add("hidden");
+          window._giftComboActive = false;
+        }, 4500);
+      }
     }
 
     if (typeof confetti === "function") {
@@ -4835,6 +4929,15 @@
 
   document.getElementById("close-gift-modal-btn")?.addEventListener("click", () => {
     stopLuckyAutoSend();
+  });
+
+  document.getElementById("gift-combo-btn")?.addEventListener("click", () => {
+    if (!window._lastComboGiftId) return;
+    const ok = sendGift(window._lastComboGiftId, window._lastComboQty || 1, true);
+    if (ok === false) {
+      document.getElementById("gift-combo-btn")?.classList.add("hidden");
+      window._giftComboActive = false;
+    }
   });
 
   document.getElementById("gift-send-confirm-btn")?.addEventListener("click", () => {
