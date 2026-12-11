@@ -1,4 +1,4 @@
-const CACHE_NAME = "fox-voice-chat-v28";
+const CACHE_NAME = "fox-voice-chat-v29";
 const ASSETS = [
   "/Fox-voice-chat-room/",
   "/Fox-voice-chat-room/index.html",

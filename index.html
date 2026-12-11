@@ -2303,6 +2303,7 @@
 
   // --- LOBBY RENDERING ---
   let discoverFilter = "All";
+  let lobbySortMode = "popular";
   let syncedBackendUsers = [];
 
   function getAllVisibleUsers() {
@@ -2825,7 +2826,13 @@
 
     seatState.chat.push({ sender: "System", text: `Room Settings updated (${selectedRoomCat}): ${newNotice}` });
     renderChat();
-    document.getElementById("filter-couple-btn")?.addEventListener("click", () => {
+    logSeatEvent(`Saved Room Settings (${selectedRoomCat} · ${newMode.toUpperCase()})`);
+    document.getElementById("room-settings-modal").classList.add("hidden");
+    renderLobbyRooms();
+  });
+  }
+
+  document.getElementById("filter-couple-btn")?.addEventListener("click", () => {
     enterRoom("880001");
     setMicMode("couple");
     showCoupleCarpetEntrance();
@@ -2850,7 +2857,6 @@
     }
   });
 
-  let lobbySortMode = "popular";
   function updateLobbySubFilterUI(mode) {
     lobbySortMode = mode;
     const activeCls = "shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-400 text-amber-950 text-[11px] font-black shadow-sm flex items-center gap-1 transition";
@@ -2876,14 +2882,6 @@
     updateLobbySubFilterUI("users");
     renderLobbyRooms();
   });
-
-  renderLobbyRooms();
-    logSeatEvent(`Saved Room Settings (${selectedRoomCat} · ${newMode.toUpperCase()})`);
-    document.getElementById("room-settings-modal").classList.add("hidden");
-  });
-
-  renderLobbyRooms();
-  }
 
   function restoreMinimizedRoom() {
     isRoomMinimized = false;
