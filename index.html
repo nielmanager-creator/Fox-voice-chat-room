@@ -790,6 +790,7 @@
         <button data-mic-mode="party" class="mic-mode-btn flex-1 py-1 rounded-full text-[10px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-amber-950 shadow transition">🎉 Party</button>
         <button data-mic-mode="couple" class="mic-mode-btn flex-1 py-1 rounded-full text-[10px] font-bold text-purple-200 hover:text-white transition">💕 Couple</button>
         <button data-mic-mode="karaoke" class="mic-mode-btn flex-1 py-1 rounded-full text-[10px] font-bold text-purple-200 hover:text-white transition">🎤 Karaoke</button>
+        <button data-mic-mode="youtube" class="mic-mode-btn flex-1 py-1 rounded-full text-[10px] font-bold text-purple-200 hover:text-white transition">📺 YouTube</button>
       </div>
       <span id="mic-mode-badge" class="px-2 py-1 rounded-full glass-box border border-amber-400/35 text-[9px] font-extrabold text-amber-300 shrink-0">PARTY MIC</span>
     </div>
@@ -823,6 +824,21 @@
 
       <!-- Karaoke Mic Mode Stage -->
       <div id="karaoke-stage-box" class="hidden rounded-2xl bg-gradient-to-br from-indigo-950/85 via-purple-900/75 to-cyan-950/80 border border-cyan-400/50 p-3 shadow-lg space-y-2"></div>
+
+      <!-- YouTube Watch Mode Stage -->
+      <div id="youtube-stage-box" class="hidden rounded-2xl bg-gradient-to-br from-slate-950/90 via-rose-950/65 to-slate-900/90 border border-rose-400/50 p-3 shadow-lg space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-rose-300 flex items-center gap-1.5"><span>📺</span><span>YouTube Room Stage</span></span>
+          <button type="button" id="yt-close-stage-btn" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-slate-200">Party Mode</button>
+        </div>
+        <div class="flex gap-1.5">
+          <input id="yt-url-input" type="text" placeholder="Paste YouTube link or video ID..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-black/50 border border-white/20 text-[11px] text-white focus:outline-none focus:border-rose-400" />
+          <button type="button" id="yt-load-btn" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-[11px] font-black active:scale-95">▶ Load</button>
+        </div>
+        <div class="aspect-video w-full rounded-xl overflow-hidden bg-black/70 border border-white/10">
+          <iframe id="yt-player-frame" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
 
       <div id="seats-container" class="grid grid-cols-5 gap-y-3.5 gap-x-2"></div>
 
@@ -922,14 +938,17 @@
           <span id="gift-modal-coins" class="text-white">0</span>
           <button type="button" id="gift-recharge-btn" class="text-amber-300 text-[11px] font-extrabold ml-1">Recharge ›</button>
         </div>
-        <div class="flex items-center rounded-full border border-amber-400/70 overflow-hidden bg-black/40">
-          <select id="gift-qty-select" class="bg-transparent text-white text-xs font-bold px-2.5 py-1.5 focus:outline-none">
-            <option value="1" class="bg-[#141418]">1</option>
-            <option value="5" class="bg-[#141418]">5</option>
-            <option value="10" class="bg-[#141418]">10</option>
-            <option value="99" class="bg-[#141418]">99</option>
-          </select>
-          <button type="button" id="gift-send-confirm-btn" class="px-4 py-1.5 bg-amber-400 text-slate-950 text-xs font-black">Send</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="gift-auto-send-btn" class="px-2.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-[11px] font-black active:scale-95 transition">🍀 Auto Send</button>
+          <div class="flex items-center rounded-full border border-amber-400/70 overflow-hidden bg-black/40">
+            <select id="gift-qty-select" class="bg-transparent text-white text-xs font-bold px-2.5 py-1.5 focus:outline-none">
+              <option value="1" class="bg-[#141418]">1</option>
+              <option value="5" class="bg-[#141418]">5</option>
+              <option value="10" class="bg-[#141418]">10</option>
+              <option value="99" class="bg-[#141418]">99</option>
+            </select>
+            <button type="button" id="gift-send-confirm-btn" class="px-4 py-1.5 bg-amber-400 text-slate-950 text-xs font-black">Send</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1028,39 +1047,25 @@
   </div>
 
   <!-- Me Info / Store Modal -->
-  <!-- FOX Ranking Center Modal (Agency, Host, Wealth, Charm, Room, Couple) -->
-  <div id="cp-ranking-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center">
-    <div class="w-full max-w-[480px] h-full sm:h-[92vh] sm:rounded-3xl overflow-y-auto relative bg-gradient-to-b from-[#1e1024] via-[#140c1a] to-[#0b0710] text-white shadow-2xl border border-orange-400/35 flex flex-col">
-      <div class="relative px-4 pt-3 pb-3 bg-gradient-to-b from-orange-500/25 via-amber-500/10 to-transparent border-b border-white/10">
-        <div class="flex items-center justify-between">
-          <button id="close-cp-ranking-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 font-black flex items-center justify-center shadow">‹</button>
-          <div class="flex items-center gap-1.5">
-            <img src="data:image/jpeg;base64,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" class="w-5 h-5 rounded-full border border-orange-400 object-cover" alt="FOX" />
-            <span class="text-sm font-black text-amber-300">FOX Ranking</span>
-          </div>
-          <span class="w-8"></span>
-        </div>
-
-        <!-- 6 Ranking Categories -->
-        <div class="grid grid-cols-6 gap-1 mt-3 bg-black/40 p-1 rounded-xl text-[10px] font-extrabold">
-          <button type="button" data-rank-cat="agency" class="rank-cat-btn py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 font-black">Agency</button>
-          <button type="button" data-rank-cat="host" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Host</button>
-          <button type="button" data-rank-cat="wealth" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Wealth</button>
-          <button type="button" data-rank-cat="charm" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Charm</button>
-          <button type="button" data-rank-cat="room" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Room</button>
-          <button type="button" data-rank-cat="couple" class="rank-cat-btn py-1.5 rounded-lg text-slate-300">Couple</button>
-        </div>
-
-        <!-- Day / Week / Month -->
-        <div class="flex items-center justify-center gap-6 text-xs font-black mt-2.5">
-          <button data-cp-tab="day" class="cp-tab-btn text-slate-400 hover:text-white pb-1">Day</button>
-          <button data-cp-tab="week" class="cp-tab-btn text-amber-300 border-b-2 border-amber-400 pb-1">Week</button>
-          <button data-cp-tab="month" class="cp-tab-btn text-slate-400 hover:text-white pb-1">Month</button>
+  <!-- FOX Ranking Center Modal (Wealth, Charm, Room, Family, Agency, Host, Couple) -->
+  <div id="cp-ranking-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center">
+    <div class="w-full max-w-[480px] h-full sm:h-[94vh] sm:rounded-3xl overflow-y-auto relative bg-[#0c0f17] text-white shadow-2xl border border-white/10 flex flex-col">
+      <!-- Top Dark Header + Category Tabs -->
+      <div class="sticky top-0 z-30 bg-[#0c0f17]/95 px-3 py-3 flex items-center gap-2 border-b border-white/10">
+        <button id="close-cp-ranking-btn" type="button" class="w-8 h-8 rounded-full hover:bg-white/10 text-white text-xl font-bold flex items-center justify-center shrink-0">‹</button>
+        <div class="flex-1 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar text-xs">
+          <button type="button" data-rank-cat="wealth" class="rank-cat-btn shrink-0 px-2 py-1 text-white font-black">Wealth</button>
+          <button type="button" data-rank-cat="charm" class="rank-cat-btn shrink-0 px-2 py-1 text-slate-400 font-bold">Charm</button>
+          <button type="button" data-rank-cat="room" class="rank-cat-btn shrink-0 px-2 py-1 text-slate-400 font-bold">Room</button>
+          <button type="button" data-rank-cat="family" class="rank-cat-btn shrink-0 px-2 py-1 text-slate-400 font-bold">Family</button>
+          <button type="button" data-rank-cat="agency" class="rank-cat-btn shrink-0 px-2 py-1 text-slate-400 font-bold">Agency</button>
+          <button type="button" data-rank-cat="host" class="rank-cat-btn shrink-0 px-2 py-1 text-slate-400 font-bold">Host</button>
+          <button type="button" data-rank-cat="couple" class="rank-cat-btn shrink-0 px-2 py-1 text-slate-400 font-bold">Couple</button>
         </div>
       </div>
 
-      <!-- Ranked List Container -->
-      <div id="cp-ranking-body" class="p-3.5 space-y-2.5 flex-1"></div>
+      <!-- Dynamic Winged Podium + Ranked List -->
+      <div id="cp-ranking-body" class="flex-1 flex flex-col"></div>
     </div>
   </div>
 
@@ -1069,78 +1074,124 @@
     <div class="w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl bg-[#160b2e] border border-amber-400/45 p-4 text-white space-y-3 shadow-2xl max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-2">
         <div class="text-sm font-black text-amber-300 flex items-center gap-1.5"><span>⚙️</span><span>Room Settings</span></div>
-        <button id="close-room-settings-btn" class="text-purple-200 hover:text-white text-sm font-bold px-2">✕</button>
+        <button id="close-room-settings-btn" type="button" class="w-7 h-7 rounded-full bg-white/10 text-purple-200 hover:text-white text-sm font-bold flex items-center justify-center">✕</button>
       </div>
 
-      <div class="space-y-2.5 text-xs">
-        <div>
-          <label class="block text-[10px] font-bold text-purple-200 mb-1">Room Name</label>
-          <input id="set-room-title" type="text" maxlength="40" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs focus:outline-none focus:border-amber-400" />
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-bold text-purple-200 mb-1">Welcome Announcement</label>
-          <input id="set-room-notice" type="text" maxlength="90" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs focus:outline-none focus:border-amber-400" />
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-bold text-purple-200 mb-1">Room Category</label>
-          <div class="flex flex-wrap gap-1.5" id="set-room-cat-pills">
-            <button type="button" data-rcat="Official" class="rcat-pill px-2.5 py-1 rounded-full bg-amber-400 text-amber-950 text-[10px] font-black">Official</button>
-            <button type="button" data-rcat="Friendship Party" class="rcat-pill px-2.5 py-1 rounded-full glass-box text-purple-100 text-[10px] font-bold">Friendship Party</button>
-            <button type="button" data-rcat="Music & Karaoke" class="rcat-pill px-2.5 py-1 rounded-full glass-box text-purple-100 text-[10px] font-bold">Music & Karaoke</button>
-            <button type="button" data-rcat="Couple Lounge" class="rcat-pill px-2.5 py-1 rounded-full glass-box text-purple-100 text-[10px] font-bold">Couple Lounge</button>
-            <button type="button" data-rcat="VIP Club" class="rcat-pill px-2.5 py-1 rounded-full glass-box text-purple-100 text-[10px] font-bold">VIP Club</button>
-          </div>
-        </div>
-
+      <div class="space-y-3 text-xs">
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[10px] font-bold text-purple-200 mb-1">Mic Mode</label>
-            <select id="set-room-mic-mode" class="w-full px-2.5 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs focus:outline-none">
-              <option value="party">🎉 Party Mode</option>
-              <option value="couple">💕 Couple Mode</option>
-              <option value="karaoke">🎤 Karaoke Mode</option>
-            </select>
+            <label class="block text-[10px] font-bold text-purple-200 mb-1">Room Name</label>
+            <input id="set-room-title" type="text" maxlength="40" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs focus:outline-none focus:border-amber-400" />
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-purple-200 mb-1">Seat Layout</label>
-            <select id="set-room-seat-count" class="w-full px-2.5 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs focus:outline-none">
-              <option value="1">1 Mic (Solo)</option>
-              <option value="5">5 Mics</option>
-              <option value="10">10 Mics</option>
-              <option value="20">20 Mics</option>
-              <option value="30">30 Mics</option>
-              <option value="50">50 Mics</option>
-            </select>
+            <label class="block text-[10px] font-bold text-purple-200 mb-1">Welcome Notice</label>
+            <input id="set-room-notice" type="text" maxlength="90" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs focus:outline-none focus:border-amber-400" />
           </div>
         </div>
 
+        <!-- CHANGE MIC COUNT -->
+        <div class="rounded-2xl glass-box p-2.5 space-y-1.5 border border-white/10">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black text-amber-300">🎙️ Change Mic Count</span>
+            <span id="set-mic-count-label" class="text-[10px] font-bold text-purple-200">15 Mics</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1" id="set-mic-count-pills">
+            <button type="button" data-set-mics="1" class="set-mic-pill py-1.5 rounded-lg bg-white/10 text-[10px] font-bold">1</button>
+            <button type="button" data-set-mics="5" class="set-mic-pill py-1.5 rounded-lg bg-white/10 text-[10px] font-bold">5</button>
+            <button type="button" data-set-mics="10" class="set-mic-pill py-1.5 rounded-lg bg-white/10 text-[10px] font-bold">10</button>
+            <button type="button" data-set-mics="15" class="set-mic-pill py-1.5 rounded-lg bg-amber-400 text-black text-[10px] font-black">15</button>
+            <button type="button" data-set-mics="20" class="set-mic-pill py-1.5 rounded-lg bg-white/10 text-[10px] font-bold">20</button>
+            <button type="button" data-set-mics="30" class="set-mic-pill py-1.5 rounded-lg bg-white/10 text-[10px] font-bold">30</button>
+            <button type="button" data-set-mics="50" class="set-mic-pill py-1.5 rounded-lg bg-white/10 text-[10px] font-bold">50</button>
+          </div>
+          <select id="set-room-seat-count" class="hidden">
+            <option value="1">1</option><option value="5">5</option><option value="10">10</option>
+            <option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option>
+          </select>
+        </div>
+
+        <!-- CHANGE ROOM STYLE -->
+        <div class="rounded-2xl glass-box p-2.5 space-y-1.5 border border-white/10">
+          <span class="block text-[11px] font-black text-amber-300">✨ Change Room Style</span>
+          <div class="grid grid-cols-4 gap-1.5" id="set-room-style-pills">
+            <button type="button" data-set-style="party" class="set-style-pill py-2 rounded-xl bg-amber-400 text-black text-[10px] font-black">🎉 Party</button>
+            <button type="button" data-set-style="couple" class="set-style-pill py-2 rounded-xl bg-white/10 text-purple-100 text-[10px] font-bold">💕 CP</button>
+            <button type="button" data-set-style="karaoke" class="set-style-pill py-2 rounded-xl bg-white/10 text-purple-100 text-[10px] font-bold">🎤 Karaoke</button>
+            <button type="button" data-set-style="youtube" class="set-style-pill py-2 rounded-xl bg-white/10 text-purple-100 text-[10px] font-bold">📺 YouTube</button>
+          </div>
+          <select id="set-room-mic-mode" class="hidden">
+            <option value="party">party</option>
+            <option value="couple">couple</option>
+            <option value="karaoke">karaoke</option>
+            <option value="youtube">youtube</option>
+          </select>
+        </div>
+
+        <!-- UPLOAD ROOM BACKGROUND & CHANGE ROOM COVER -->
         <div class="grid grid-cols-2 gap-2">
-          <div class="rounded-xl glass-box p-2.5 flex items-center justify-between">
+          <label class="rounded-2xl glass-box p-2.5 border border-purple-400/30 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-white/10 active:scale-95 transition text-center">
+            <span class="text-lg">🖼️</span>
+            <span class="text-[10px] font-black text-amber-200">Upload Room Background</span>
+            <input id="set-room-bg-upload" type="file" accept="image/*" class="hidden" />
+          </label>
+          <label class="rounded-2xl glass-box p-2.5 border border-pink-400/30 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-white/10 active:scale-95 transition text-center">
+            <img id="set-room-cover-preview" src="" class="hidden w-7 h-7 rounded-lg object-cover border border-amber-300" alt="Cover" />
+            <span id="set-room-cover-icon" class="text-lg">📸</span>
+            <span class="text-[10px] font-black text-pink-200">Change Room Cover</span>
+            <input id="set-room-cover-upload" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <!-- PLAY MUSIC -->
+        <div class="rounded-2xl glass-box p-2.5 space-y-2 border border-cyan-400/30">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-black text-cyan-300">🎵 Play Room Music</div>
+              <div id="set-music-track-name" class="text-[10px] text-purple-200/80 truncate">FOX Lounge Chill Beat</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-[10px] font-bold cursor-pointer hover:bg-white/20">
+                Upload MP3
+                <input id="set-music-upload" type="file" accept="audio/*" class="hidden" />
+              </label>
+              <button type="button" id="set-music-toggle-btn" class="px-3 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-[10px] font-black active:scale-95">▶ Play</button>
+            </div>
+          </div>
+          <audio id="room-bg-audio" loop class="hidden"></audio>
+        </div>
+
+        <!-- KICK USERS & BLOCK USERS -->
+        <div class="rounded-2xl glass-box p-2.5 space-y-2 border border-rose-400/30">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black text-rose-300">🛡️ Kick / Block Users</span>
+            <div class="flex gap-1">
+              <button type="button" id="set-mute-all-btn" class="px-2 py-0.5 rounded-lg bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[9px] font-extrabold">🔇 Mute All</button>
+              <button type="button" id="set-unlock-all-btn" class="px-2 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[9px] font-extrabold">🔓 Unlock All</button>
+            </div>
+          </div>
+          <div id="set-room-users-list" class="max-h-28 overflow-y-auto space-y-1"></div>
+          <div class="flex gap-1.5 pt-1">
+            <input id="set-block-user-input" type="text" placeholder="Enter User ID or Name to block..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/15 text-[11px] text-white focus:outline-none focus:border-rose-400" />
+            <button type="button" id="set-block-user-btn" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-[10px] font-black active:scale-95">🚫 Block</button>
+          </div>
+          <div id="set-blocked-users-list" class="flex flex-wrap gap-1"></div>
+        </div>
+
+        <!-- ROOM LOCK / PIN & FREE MIC -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl glass-box p-2 flex items-center justify-between">
             <div>
-              <div class="text-[11px] font-extrabold text-white">Room Lock</div>
-              <div class="text-[9px] text-purple-200/70">Require 4-digit PIN</div>
+              <div class="text-[10px] font-extrabold text-white">Room Lock</div>
+              <div class="text-[9px] text-purple-200/70">4-digit PIN</div>
             </div>
             <input id="set-room-locked" type="checkbox" class="w-4 h-4 accent-amber-400" />
           </div>
-          <div>
-            <label class="block text-[10px] font-bold text-purple-200 mb-1">4-Digit Room PIN</label>
-            <input id="set-room-pin" type="text" maxlength="4" placeholder="e.g. 8888" class="w-full px-2.5 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs focus:outline-none focus:border-amber-400" />
-          </div>
+          <input id="set-room-pin" type="text" maxlength="4" placeholder="PIN (e.g. 8888)" class="w-full px-2.5 py-2 rounded-xl bg-black/40 border border-white/20 text-white text-xs focus:outline-none focus:border-amber-400" />
         </div>
 
-        <div class="rounded-xl glass-box p-2.5 flex items-center justify-between">
-          <div>
-            <div class="text-[11px] font-extrabold text-white">Free Mic Access</div>
-            <div class="text-[9px] text-purple-200/70">Allow guests to hop on open seats</div>
-          </div>
+        <div class="rounded-xl glass-box p-2 flex items-center justify-between">
+          <span class="text-[10px] font-extrabold text-white">Free Mic Access (Guests can hop on open seats)</span>
           <input id="set-room-free-mic" type="checkbox" checked class="w-4 h-4 accent-emerald-400" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" id="set-mute-all-btn" class="py-2 rounded-xl bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[11px] font-extrabold hover:bg-rose-500/40">🔇 Mute All Guests</button>
-          <button type="button" id="set-unlock-all-btn" class="py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-extrabold hover:bg-emerald-500/40">🔓 Unlock All Seats</button>
         </div>
 
         <button type="button" id="save-room-settings-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-amber-950 text-xs font-black shadow-lg active:scale-95 transition">Save Room Settings</button>
@@ -1243,15 +1294,30 @@
     </div>
   </div>
 
-  <!-- Room Game Center & In-Room Slot UI -->
+  <!-- Room Game Center & In-Room Slot / Mini-Game UI -->
   <div id="game-modal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end justify-center">
     <!-- View 1: White Game Center Half-Sheet -->
-    <div id="game-center-view" class="w-full max-w-[480px] bg-white text-slate-900 rounded-t-3xl px-3.5 pt-3.5 pb-5 shadow-2xl max-h-[68vh] flex flex-col">
+    <div id="game-center-view" class="w-full max-w-[480px] bg-white text-slate-900 rounded-t-3xl px-3.5 pt-3.5 pb-5 shadow-2xl max-h-[74vh] flex flex-col">
       <div class="relative flex items-center justify-center pb-2.5 shrink-0">
         <span class="text-base font-black text-slate-900">Game Center</span>
         <button id="close-game-modal-btn" type="button" class="absolute right-0 top-0 w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div id="game-center-grid" class="grid grid-cols-3 gap-2.5 overflow-y-auto pr-0.5 pb-1"></div>
+      <div class="overflow-y-auto pr-0.5 pb-1 space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1.5 px-0.5">
+            <span class="text-xs font-black text-slate-800 uppercase tracking-wide">⭐ My Games</span>
+            <span class="text-[10px] font-bold text-amber-600">Niel's Originals</span>
+          </div>
+          <div id="my-games-grid" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5 px-0.5">
+            <span class="text-xs font-black text-slate-800 uppercase tracking-wide">🔥 Hot Slots</span>
+            <span class="text-[10px] font-bold text-slate-400">In-Room</span>
+          </div>
+          <div id="game-center-grid" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
     </div>
 
     <!-- View 2: In-Room 5x3 Slot Machine UI -->
@@ -1304,6 +1370,25 @@
           <button id="slot-spin-btn" type="button" class="w-16 h-16 rounded-full bg-gradient-to-b from-lime-400 via-emerald-500 to-green-700 border-2 border-lime-200 text-white font-black text-sm shadow-xl active:scale-95 transition">SPIN</button>
         </div>
       </div>
+    </div>
+
+    <!-- View 3: In-Room Interactive Mini-Game View (Niel's Originals) -->
+    <div id="inroom-minigame-view" class="hidden w-full max-w-[480px] bg-gradient-to-b from-[#1e1b4b] via-[#0f172a] to-[#090d16] rounded-t-3xl overflow-hidden shadow-2xl border-t border-amber-400/40 text-white max-h-[78vh] flex flex-col">
+      <div class="bg-gradient-to-r from-[#312e81] via-[#4c1d95] to-[#312e81] px-3 py-2.5 flex items-center justify-between gap-2 border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="minigame-back-btn" type="button" class="w-7 h-7 rounded-lg bg-black/40 border border-white/20 flex items-center justify-center text-white text-xs font-black shrink-0">←</button>
+          <span id="minigame-title" class="text-xs font-black text-amber-300 uppercase tracking-wide truncate">MY GAME</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="minigame-ext-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2.5 py-1 rounded-full bg-sky-500/25 border border-sky-400/40 text-[10px] font-bold text-sky-200">Open App ↗</a>
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 border border-amber-400/40">
+            <span class="text-xs">🪙</span>
+            <span id="minigame-coin-balance" class="text-xs font-black text-white">0</span>
+            <button id="minigame-topup-btn" type="button" class="w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black flex items-center justify-center">+</button>
+          </div>
+        </div>
+      </div>
+      <div id="minigame-stage" class="p-3.5 overflow-y-auto space-y-3"></div>
     </div>
   </div>
 
@@ -2764,32 +2849,287 @@
   // --- ROOM SETTINGS LOGIC ---
   let selectedRoomCat = "Official";
   const roomSettingsState = { locked: false, pin: "", freeMic: true, notice: "Welcome to FOX Official Lounge!" };
+  let blockedRoomUsers = [];
+  try {
+    blockedRoomUsers = JSON.parse(localStorage.getItem("esm_blocked_users") || "[]");
+    if (!Array.isArray(blockedRoomUsers)) blockedRoomUsers = [];
+  } catch (e) { blockedRoomUsers = []; }
 
-  document.querySelectorAll(".rcat-pill").forEach(pill => {
-    pill.addEventListener("click", () => {
-      selectedRoomCat = pill.dataset.rcat;
-      document.querySelectorAll(".rcat-pill").forEach(p => {
-        p.className = p.dataset.rcat === selectedRoomCat
-          ? "rcat-pill px-2.5 py-1 rounded-full bg-amber-400 text-amber-950 text-[10px] font-black"
-          : "rcat-pill px-2.5 py-1 rounded-full glass-box text-purple-100 text-[10px] font-bold";
-      });
+  function saveBlockedUsers() {
+    try { localStorage.setItem("esm_blocked_users", JSON.stringify(blockedRoomUsers)); } catch (e) {}
+  }
+
+  function syncRoomSettingsPills() {
+    document.querySelectorAll(".set-mic-pill").forEach(b => {
+      const on = Number(b.dataset.setMics) === seatState.count;
+      b.className = on
+        ? "set-mic-pill py-1.5 rounded-lg bg-amber-400 text-black text-[10px] font-black"
+        : "set-mic-pill py-1.5 rounded-lg bg-white/10 text-purple-100 text-[10px] font-bold";
     });
-  });
+    const lbl = document.getElementById("set-mic-count-label");
+    if (lbl) lbl.textContent = `${seatState.count} ${seatState.count === 1 ? "Mic" : "Mics"}`;
+    const selCount = document.getElementById("set-room-seat-count");
+    if (selCount) selCount.value = String(seatState.count);
+
+    document.querySelectorAll(".set-style-pill").forEach(b => {
+      const on = b.dataset.setStyle === roomMicMode;
+      b.className = on
+        ? "set-style-pill py-2 rounded-xl bg-amber-400 text-black text-[10px] font-black"
+        : "set-style-pill py-2 rounded-xl bg-white/10 text-purple-100 text-[10px] font-bold";
+    });
+    const selMode = document.getElementById("set-room-mic-mode");
+    if (selMode) selMode.value = roomMicMode;
+  }
+
+  function renderRoomSettingsUsers() {
+    const listEl = document.getElementById("set-room-users-list");
+    const blockedEl = document.getElementById("set-blocked-users-list");
+    if (listEl) {
+      const seated = seatState.seats
+        .map((s, idx) => ({ idx, user: s.user }))
+        .filter(item => item.user && item.idx > 0);
+      if (!seated.length) {
+        listEl.innerHTML = '<div class="text-[10px] text-purple-200/60 py-1">No guests currently seated on mics.</div>';
+      } else {
+        listEl.innerHTML = seated.map(({ idx, user }) => `
+          <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-black/35 border border-white/10">
+            <span class="text-[11px] font-bold text-white truncate">Seat #${idx + 1} · ${escapeHtml(user.name)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-kick-idx="${idx}" class="kick-seat-btn px-2 py-0.5 rounded-lg bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[9px] font-black">Kick</button>
+              <button type="button" data-block-idx="${idx}" class="block-seat-btn px-2 py-0.5 rounded-lg bg-rose-600/80 text-white text-[9px] font-black">Block</button>
+            </div>
+          </div>
+        `).join("");
+        listEl.querySelectorAll(".kick-seat-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.kickIdx);
+            const u = seatState.seats[idx]?.user;
+            if (!u) return;
+            seatState.seats[idx].user = null;
+            renderSeatGrid();
+            renderRoomSettingsUsers();
+            seatState.chat.push({ sender: "System", text: `👢 ${u.name} was kicked from Seat #${idx + 1}.` });
+            renderChat();
+          });
+        });
+        listEl.querySelectorAll(".block-seat-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.blockIdx);
+            const u = seatState.seats[idx]?.user;
+            if (!u) return;
+            if (!blockedRoomUsers.some(x => x.name === u.name)) {
+              blockedRoomUsers.push({ uid: u.uid || "", name: u.name });
+              saveBlockedUsers();
+            }
+            seatState.seats[idx].user = null;
+            renderSeatGrid();
+            renderRoomSettingsUsers();
+            seatState.chat.push({ sender: "System", text: `🚫 ${u.name} was blocked from the room.` });
+            renderChat();
+          });
+        });
+      }
+    }
+    if (blockedEl) {
+      blockedEl.innerHTML = blockedRoomUsers.map((b, i) => `
+        <button type="button" data-unblock-idx="${i}" class="unblock-user-btn px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-[9px] font-bold text-rose-200">🚫 ${escapeHtml(b.name || b.uid)} ✕</button>
+      `).join("");
+      blockedEl.querySelectorAll(".unblock-user-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.unblockIdx);
+          const removed = blockedRoomUsers.splice(i, 1)[0];
+          saveBlockedUsers();
+          renderRoomSettingsUsers();
+          if (removed) logSeatEvent(`Unblocked ${removed.name || removed.uid}.`);
+        });
+      });
+    }
+  }
 
   document.getElementById("open-room-settings-btn")?.addEventListener("click", () => {
-    const room = LOBBY_ROOMS.find(r => r.id === seatState.currentRoomId) || LOBBY_ROOMS[0];
-    document.getElementById("set-room-title").value = room.title;
-    document.getElementById("set-room-notice").value = room.subtitle || roomSettingsState.notice;
-    document.getElementById("set-room-mic-mode").value = roomMicMode;
-    document.getElementById("set-room-seat-count").value = String(seatState.count);
+    const room = LOBBY_ROOMS.find(r => r.id === seatState.currentRoomId) || LOBBY_ROOMS[0] || {
+      title: document.getElementById("room-title")?.textContent?.replace(/^🔒\s*/, "") || "FOX OFFICIAL LOUNGE",
+      subtitle: roomSettingsState.notice,
+      cover: ""
+    };
+    document.getElementById("set-room-title").value = room.title || "FOX OFFICIAL LOUNGE";
+    document.getElementById("set-room-notice").value = room.subtitle || roomSettingsState.notice || "";
     document.getElementById("set-room-locked").checked = roomSettingsState.locked;
-    document.getElementById("set-room-pin").value = roomSettingsState.pin;
+    document.getElementById("set-room-pin").value = roomSettingsState.pin || "";
     document.getElementById("set-room-free-mic").checked = roomSettingsState.freeMic;
+
+    const covPrev = document.getElementById("set-room-cover-preview");
+    const covIcon = document.getElementById("set-room-cover-icon");
+    if (room.cover && covPrev && covIcon) {
+      covPrev.src = room.cover;
+      covPrev.classList.remove("hidden");
+      covIcon.classList.add("hidden");
+    } else if (covPrev && covIcon) {
+      covPrev.classList.add("hidden");
+      covIcon.classList.remove("hidden");
+    }
+
+    syncRoomSettingsPills();
+    renderRoomSettingsUsers();
     document.getElementById("room-settings-modal").classList.remove("hidden");
   });
 
   document.getElementById("close-room-settings-btn")?.addEventListener("click", () => {
     document.getElementById("room-settings-modal").classList.add("hidden");
+  });
+
+  document.querySelectorAll(".set-mic-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const c = Number(btn.dataset.setMics || 15);
+      switchSeatLayout(c);
+      syncRoomSettingsPills();
+    });
+  });
+
+  document.querySelectorAll(".set-style-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.setStyle || "party";
+      setMicMode(mode);
+      syncRoomSettingsPills();
+    });
+  });
+
+  function readResizedImageFile(file, maxW, maxH, cb) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById("set-room-bg-upload")?.addEventListener("change", e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    readResizedImageFile(file, 720, 1280, dataUrl => {
+      applyRoomBackground(dataUrl);
+      logSeatEvent("Custom room background uploaded!");
+    });
+  });
+
+  document.getElementById("set-room-cover-upload")?.addEventListener("change", e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    readResizedImageFile(file, 480, 480, dataUrl => {
+      const room = LOBBY_ROOMS.find(r => r.id === seatState.currentRoomId);
+      if (room) {
+        room.cover = dataUrl;
+        saveUserRooms();
+        renderLobbyRooms();
+      }
+      const hostAv = document.getElementById("room-host-avatar");
+      if (hostAv) hostAv.src = dataUrl;
+      const covPrev = document.getElementById("set-room-cover-preview");
+      const covIcon = document.getElementById("set-room-cover-icon");
+      if (covPrev && covIcon) {
+        covPrev.src = dataUrl;
+        covPrev.classList.remove("hidden");
+        covIcon.classList.add("hidden");
+      }
+      logSeatEvent("Room cover updated!");
+    });
+  });
+
+  // Room Music Player (Uploaded MP3 or Built-in WebAudio Chill Beat)
+  let roomMusicPlaying = false;
+  let roomMusicHasCustomAudio = false;
+  let roomBeatTimer = null;
+  let roomAudioCtx = null;
+
+  function playSynthBeatStep() {
+    try {
+      if (!roomAudioCtx) roomAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = roomAudioCtx.currentTime;
+      const notes = [261.63, 329.63, 392.0, 523.25];
+      const osc = roomAudioCtx.createOscillator();
+      const gain = roomAudioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.connect(gain);
+      gain.connect(roomAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } catch (e) {}
+  }
+
+  function updateMusicBtnUI() {
+    const btn = document.getElementById("set-music-toggle-btn");
+    if (!btn) return;
+    btn.textContent = roomMusicPlaying ? "⏸ Pause" : "▶ Play";
+    btn.className = roomMusicPlaying
+      ? "px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-[10px] font-black active:scale-95"
+      : "px-3 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-[10px] font-black active:scale-95";
+  }
+
+  document.getElementById("set-music-upload")?.addEventListener("change", e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const audioEl = document.getElementById("room-bg-audio");
+    if (audioEl) {
+      audioEl.src = URL.createObjectURL(file);
+      roomMusicHasCustomAudio = true;
+      document.getElementById("set-music-track-name").textContent = file.name;
+      if (roomBeatTimer) { clearInterval(roomBeatTimer); roomBeatTimer = null; }
+      audioEl.play().catch(() => {});
+      roomMusicPlaying = true;
+      updateMusicBtnUI();
+      logSeatEvent(`Now playing: ${file.name}`);
+    }
+  });
+
+  document.getElementById("set-music-toggle-btn")?.addEventListener("click", () => {
+    const audioEl = document.getElementById("room-bg-audio");
+    roomMusicPlaying = !roomMusicPlaying;
+    if (roomMusicHasCustomAudio && audioEl) {
+      if (roomMusicPlaying) audioEl.play().catch(() => {});
+      else audioEl.pause();
+    } else {
+      if (roomMusicPlaying) {
+        playSynthBeatStep();
+        if (!roomBeatTimer) roomBeatTimer = setInterval(playSynthBeatStep, 550);
+      } else if (roomBeatTimer) {
+        clearInterval(roomBeatTimer);
+        roomBeatTimer = null;
+      }
+    }
+    updateMusicBtnUI();
+  });
+
+  document.getElementById("set-block-user-btn")?.addEventListener("click", () => {
+    const inp = document.getElementById("set-block-user-input");
+    const val = (inp?.value || "").trim();
+    if (!val) return;
+    if (!blockedRoomUsers.some(x => x.name.toLowerCase() === val.toLowerCase() || x.uid === val)) {
+      blockedRoomUsers.push({ uid: val, name: val });
+      saveBlockedUsers();
+    }
+    seatState.seats.forEach((s, idx) => {
+      if (idx > 0 && s.user && (s.user.name.toLowerCase() === val.toLowerCase() || s.user.uid === val)) {
+        s.user = null;
+      }
+    });
+    if (inp) inp.value = "";
+    renderSeatGrid();
+    renderRoomSettingsUsers();
+    seatState.chat.push({ sender: "System", text: `🚫 Blocked ${val} from the room.` });
+    renderChat();
   });
 
   document.getElementById("set-mute-all-btn")?.addEventListener("click", () => {
@@ -2807,8 +3147,8 @@
   document.getElementById("save-room-settings-btn")?.addEventListener("click", () => {
     const newTitle = document.getElementById("set-room-title").value.trim() || "FOX OFFICIAL LOUNGE";
     const newNotice = document.getElementById("set-room-notice").value.trim() || "Welcome to the party!";
-    const newMode = document.getElementById("set-room-mic-mode").value;
-    const newCount = Number(document.getElementById("set-room-seat-count").value);
+    const newMode = document.getElementById("set-room-mic-mode").value || roomMicMode;
+    const newCount = Number(document.getElementById("set-room-seat-count").value || seatState.count);
     roomSettingsState.locked = document.getElementById("set-room-locked").checked;
     roomSettingsState.pin = document.getElementById("set-room-pin").value.trim();
     roomSettingsState.freeMic = document.getElementById("set-room-free-mic").checked;
@@ -2824,13 +3164,39 @@
     if (newCount !== seatState.count) switchSeatLayout(newCount);
     if (newMode !== roomMicMode) setMicMode(newMode);
 
-    seatState.chat.push({ sender: "System", text: `Room Settings updated (${selectedRoomCat}): ${newNotice}` });
+    seatState.chat.push({ sender: "System", text: `Room Settings updated (${newMode.toUpperCase()}): ${newNotice}` });
     renderChat();
-    logSeatEvent(`Saved Room Settings (${selectedRoomCat} · ${newMode.toUpperCase()})`);
+    logSeatEvent(`Saved Room Settings (${newMode.toUpperCase()})`);
     document.getElementById("room-settings-modal").classList.add("hidden");
     renderLobbyRooms();
   });
+
+  // YouTube Room Stage Loader
+  function extractYoutubeId(raw) {
+    const s = (raw || "").trim();
+    if (!s) return "";
+    const m = s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    return "";
   }
+  document.getElementById("yt-load-btn")?.addEventListener("click", () => {
+    const raw = document.getElementById("yt-url-input")?.value || "";
+    const vid = extractYoutubeId(raw);
+    const frame = document.getElementById("yt-player-frame");
+    if (!vid || !frame) {
+      logSeatEvent("Paste a valid YouTube link or 11-character video ID.");
+      return;
+    }
+    frame.src = `https://www.youtube.com/embed/${vid}?autoplay=1`;
+    seatState.chat.push({ sender: "System", text: `📺 Loaded YouTube video (${vid}) on the room stage!` });
+    renderChat();
+  });
+  document.getElementById("yt-close-stage-btn")?.addEventListener("click", () => {
+    const frame = document.getElementById("yt-player-frame");
+    if (frame) frame.src = "";
+    setMicMode("party");
+  });
 
   document.getElementById("filter-couple-btn")?.addEventListener("click", () => {
     enterRoom("880001");
@@ -3256,6 +3622,7 @@
     const strip = document.getElementById("party-spotlight-strip");
     const coupleBox = document.getElementById("couple-stage-box");
     const karaokeBox = document.getElementById("karaoke-stage-box");
+    const youtubeBox = document.getElementById("youtube-stage-box");
     const badge = document.getElementById("mic-mode-badge");
     const seatsGrid = document.getElementById("seats-container");
 
@@ -3269,6 +3636,7 @@
     if (mode === "couple") {
       strip?.classList.add("hidden");
       karaokeBox?.classList.add("hidden");
+      youtubeBox?.classList.add("hidden");
       coupleBox?.classList.remove("hidden");
       if (badge) badge.textContent = "COUPLE MIC";
       if (seatsGrid) seatsGrid.className = "grid grid-cols-4 gap-y-3 gap-x-2";
@@ -3276,14 +3644,23 @@
     } else if (mode === "karaoke") {
       strip?.classList.add("hidden");
       coupleBox?.classList.add("hidden");
+      youtubeBox?.classList.add("hidden");
       karaokeBox?.classList.remove("hidden");
       if (badge) badge.textContent = "KARAOKE MIC";
       if (seatsGrid) seatsGrid.className = "grid grid-cols-4 gap-y-3 gap-x-2";
       renderKaraokeStage();
+    } else if (mode === "youtube") {
+      strip?.classList.add("hidden");
+      coupleBox?.classList.add("hidden");
+      karaokeBox?.classList.add("hidden");
+      youtubeBox?.classList.remove("hidden");
+      if (badge) badge.textContent = "YOUTUBE";
+      if (seatsGrid) seatsGrid.className = "grid grid-cols-5 gap-y-3.5 gap-x-2";
     } else {
       strip?.classList.remove("hidden");
       coupleBox?.classList.add("hidden");
       karaokeBox?.classList.add("hidden");
+      youtubeBox?.classList.add("hidden");
       if (badge) badge.textContent = "PARTY MIC";
       if (seatsGrid) seatsGrid.className = "grid grid-cols-5 gap-y-3.5 gap-x-2";
     }
@@ -3737,14 +4114,14 @@
     return received;
   }
 
-  function sendGift(giftId, qty = 1) {
+  function sendGift(giftId, qty = 1, keepModalOpen = false) {
     const gift = GIFTS.find(g => g.id === giftId);
     if (!gift) return;
     const count = Math.max(1, Number(qty) || 1);
     const totalCost = gift.cost * count;
     if (seatState.coins < totalCost) {
       logSeatEvent("Not enough coins! Tap Recharge to buy coins.");
-      return;
+      return false;
     }
     seatState.coins -= totalCost;
     try { localStorage.setItem("esm_wealth_points", String((Number(localStorage.getItem("esm_wealth_points") || "0") || 0) + totalCost)); } catch (e) {}
@@ -3765,7 +4142,13 @@
 
     saveCoins();
     renderCoins();
-    document.getElementById("gift-modal").classList.add("hidden");
+    const gCoinsEl = document.getElementById("gift-modal-coins");
+    if (gCoinsEl) gCoinsEl.textContent = seatState.coins.toLocaleString();
+    if (!keepModalOpen) {
+      document.getElementById("gift-modal").classList.add("hidden");
+    } else {
+      renderGiftGrid();
+    }
 
     const sharePct = gift.isLucky ? 5 : 70;
     const receivedCharm = applyGiftShareToRecipient(seatState.giftTargetName, totalCost, !!gift.isLucky);
@@ -3910,16 +4293,23 @@
 
   document.getElementById("my-room-btn").addEventListener("click", () => enterRoom("1011803"));
   document.getElementById("me-enter-room-btn").addEventListener("click", () => enterRoom("1011803"));
-  let cpPeriod = "week";
-  let activeRankCategory = "agency";
+  let cpPeriod = "day";
+  let activeRankCategory = "wealth";
 
-  function openRankingModal(category = "agency") {
+  function formatCompactScore(val) {
+    const n = Number(val || 0);
+    if (n >= 1000000) return (n / 1000000).toFixed(2) + "M";
+    if (n >= 1000) return (n / 1000).toFixed(2) + "K";
+    return n.toLocaleString();
+  }
+
+  function openRankingModal(category = "wealth") {
     activeRankCategory = category;
     document.querySelectorAll(".rank-cat-btn").forEach(b => {
       const on = b.dataset.rankCat === activeRankCategory;
       b.className = on
-        ? "rank-cat-btn py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 font-black"
-        : "rank-cat-btn py-1.5 rounded-lg text-slate-300";
+        ? "rank-cat-btn shrink-0 px-2 py-1 text-white font-black border-b-2 border-amber-400"
+        : "rank-cat-btn shrink-0 px-2 py-1 text-slate-400 font-bold hover:text-white";
     });
     renderCpRanking();
     document.getElementById("cp-ranking-modal").classList.remove("hidden");
@@ -3929,96 +4319,164 @@
     const body = document.getElementById("cp-ranking-body");
     if (!body) return;
 
-    let rows = [];
-    const catMeta = {
-      agency: { title: "Agency Ranking", icon: "🏢", unit: "Pts" },
-      host: { title: "Host Ranking", icon: "🎙️", unit: "Charm" },
-      wealth: { title: "Wealth Ranking", icon: "💎", unit: "Coins" },
-      charm: { title: "Charm Ranking", icon: "💗", unit: "Charm" },
-      room: { title: "Room Ranking", icon: "🏠", unit: "Listeners" },
-      couple: { title: "Couple Ranking", icon: "💖", unit: "CP" }
-    }[activeRankCategory] || { title: "Ranking", icon: "🏆", unit: "Pts" };
+    const themeMap = {
+      wealth: { grad: "from-[#451a03] via-[#78350f]/60 to-[#0c0f17]", icon: "🪙", title: "Wealth" },
+      charm: { grad: "from-[#500724] via-[#831843]/60 to-[#0c0f17]", icon: "🪙", title: "Charm" },
+      room: { grad: "from-[#082f49] via-[#0369a1]/55 to-[#0c0f17]", icon: "🪙", title: "Room" },
+      family: { grad: "from-[#052e16] via-[#15803d]/55 to-[#0c0f17]", icon: "🔥", title: "Family" },
+      agency: { grad: "from-[#052e16] via-[#15803d]/55 to-[#0c0f17]", icon: "🔥", title: "Agency" },
+      host: { grad: "from-[#4c0519] via-[#9f1239]/55 to-[#0c0f17]", icon: "🪙", title: "Host" },
+      couple: { grad: "from-[#4a044e] via-[#86198f]/55 to-[#0c0f17]", icon: "💖", title: "Couple" }
+    };
+    const th = themeMap[activeRankCategory] || themeMap.wealth;
 
-    if (activeRankCategory === "agency") {
+    let rows = [];
+    const allUsers = typeof getAllVisibleUsers === "function" ? getAllVisibleUsers() : [];
+    if (activeRankCategory === "family" || activeRankCategory === "agency") {
       let ags = [];
       try { ags = JSON.parse(localStorage.getItem("esm_agencies") || "[]"); } catch (e) {}
-      rows = ags.map(a => ({ name: a.name, sub: `ID ${a.id} · Owner ${a.owner}`, score: Number(a.score || 0) }));
+      rows = ags.map(a => ({ name: a.name, photo: "", score: Number(a.score || 0) }));
     } else if (activeRankCategory === "host") {
       let hosts = [];
       try { hosts = JSON.parse(localStorage.getItem("esm_hosts") || "[]"); } catch (e) {}
-      rows = hosts.map(h => ({ name: h.name, sub: `ID ${h.uid} · ${h.agencyName || "Independent"}`, score: Number(h.charm || 0) }));
-      if (profileState.userId && !rows.some(r => r.sub.includes(profileState.userId))) {
+      rows = hosts.map(h => {
+        const u = allUsers.find(x => x.userId === h.uid);
+        return { name: h.name, photo: u?.photo || "", score: Number(h.charm || u?.charm || 0) };
+      });
+      if (profileState.userId && !rows.some(r => r.name === profileState.name)) {
         const c = getCharmRecord();
-        if (c > 0) rows.push({ name: profileState.name, sub: `ID ${profileState.userId}`, score: c });
+        if (c > 0) rows.push({ name: profileState.name, photo: profileState.photo || "", score: c });
       }
     } else if (activeRankCategory === "wealth") {
       const w = Number(localStorage.getItem("esm_wealth_points") || "0") || 0;
-      if (profileState.userId && w > 0) {
-        rows.push({ name: profileState.name, sub: `ID ${profileState.userId}`, score: w });
+      allUsers.forEach(u => {
+        const score = u.userId === profileState.userId ? Math.max(w, Number(u.coins || 0)) : Number(u.coins || 0);
+        if (score > 0) rows.push({ name: u.name, photo: u.photo || "", score });
+      });
+      if (profileState.userId && rows.length === 0 && w > 0) {
+        rows.push({ name: profileState.name, photo: profileState.photo || "", score: w });
       }
     } else if (activeRankCategory === "charm") {
       const c = getCharmRecord();
-      if (profileState.userId && c > 0) {
-        rows.push({ name: profileState.name, sub: `ID ${profileState.userId}`, score: c });
+      allUsers.forEach(u => {
+        const score = u.userId === profileState.userId ? Math.max(c, Number(u.charm || 0)) : Number(u.charm || 0);
+        if (score > 0) rows.push({ name: u.name, photo: u.photo || "", score });
+      });
+      if (profileState.userId && rows.length === 0 && c > 0) {
+        rows.push({ name: profileState.name, photo: profileState.photo || "", score: c });
       }
     } else if (activeRankCategory === "room") {
-      rows = LOBBY_ROOMS.map(r => ({ name: r.title, sub: `ID ${r.id} · Host ${r.host}`, score: Number(r.listeners || 0) }));
+      rows = LOBBY_ROOMS.map(r => ({ name: r.title, photo: r.cover || "", score: Number(r.listeners || 0) }));
     } else if (activeRankCategory === "couple") {
       let pairs = [];
       try { pairs = JSON.parse(localStorage.getItem("esm_couple_pairs") || "[]"); } catch (e) {}
-      rows = pairs.map(p => ({ name: `${p.a} ❤️ ${p.b}`, sub: "CP Bond", score: Number(p.score || 0) }));
+      rows = pairs.map(p => ({ name: `${p.a} ❤️ ${p.b}`, photo: "", score: Number(p.score || 0) }));
     }
 
     rows.sort((a, b) => b.score - a.score);
+    const top1 = rows[0] || null;
+    const top2 = rows[1] || null;
+    const top3 = rows[2] || null;
+    const rest = rows.slice(3);
 
-    body.innerHTML = `
-      <div class="flex items-center justify-between px-1">
-        <div class="text-xs font-black text-amber-300">${catMeta.icon} ${catMeta.title} (${cpPeriod.toUpperCase()})</div>
-        <div class="text-[10px] text-slate-400">Live Standings</div>
-      </div>
-      ${rows.length === 0 ? `
-        <div class="rounded-2xl bg-white/5 border border-orange-400/20 p-8 text-center space-y-2 mt-4">
-          <div class="text-3xl">${catMeta.icon}</div>
-          <div class="text-xs font-extrabold text-amber-200">No ${catMeta.title} Data Yet</div>
-          <p class="text-[11px] text-slate-400">Rankings update live as ${activeRankCategory} activity and gifts happen.</p>
-        </div>
-      ` : rows.map((r, i) => `
-        <div class="rounded-2xl ${i === 0 ? 'bg-gradient-to-r from-orange-500/25 to-amber-500/20 border-amber-400/60' : 'bg-white/5 border-white/10'} border p-3 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 h-6 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : i === 1 ? 'bg-slate-200 text-slate-900' : i === 2 ? 'bg-orange-400 text-slate-950' : 'bg-white/10 text-white'} text-[11px] font-black flex items-center justify-center shrink-0">${i + 1}</span>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-white truncate">${escapeHtml(r.name)}</div>
-              <div class="text-[10px] text-orange-200/80 truncate">${escapeHtml(r.sub)}</div>
+    const podiumCard = (item, rank) => {
+      const is1 = rank === 1;
+      const is2 = rank === 2;
+      const ringCls = is1
+        ? "w-20 h-20 border-4 border-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.6)]"
+        : is2
+        ? "w-16 h-16 border-3 border-sky-300 shadow-[0_0_16px_rgba(125,211,252,0.45)]"
+        : "w-16 h-16 border-3 border-orange-300 shadow-[0_0_16px_rgba(253,186,116,0.45)]";
+      const plateCls = is1
+        ? "bg-gradient-to-b from-amber-900/90 to-black/95 border-amber-400"
+        : is2
+        ? "bg-gradient-to-b from-slate-700/90 to-slate-950/95 border-sky-300"
+        : "bg-gradient-to-b from-amber-950/90 to-black/95 border-orange-300";
+      const wingColor = is1 ? "#fbbf24" : is2 ? "#7dd3fc" : "#fdba74";
+      const crownIcon = is1 ? "👑" : is2 ? "🥈" : "🥉";
+      const nameText = item ? escapeHtml(item.name) : `No.${rank}`;
+      const scoreText = item ? formatCompactScore(item.score) : "0";
+      const initials = item ? escapeHtml((item.name || "FX").slice(0, 2).toUpperCase()) : `N${rank}`;
+      return `
+        <div class="flex flex-col items-center relative ${is1 ? 'z-20' : 'z-10'}">
+          <div class="text-lg leading-none mb-0.5 drop-shadow">${crownIcon}</div>
+          <div class="relative flex items-center justify-center">
+            <svg class="absolute ${is1 ? 'w-32 h-24' : 'w-28 h-20'} pointer-events-none opacity-85" viewBox="0 0 140 90">
+              <path d="M10 25 Q35 15 48 45 Q30 55 8 48 Z" fill="${wingColor}" opacity="0.45"/>
+              <path d="M130 25 Q105 15 92 45 Q110 55 132 48 Z" fill="${wingColor}" opacity="0.45"/>
+              <path d="M18 42 Q38 35 48 56 Q32 64 16 58 Z" fill="${wingColor}" opacity="0.7"/>
+              <path d="M122 42 Q102 35 92 56 Q108 64 124 58 Z" fill="${wingColor}" opacity="0.7"/>
+            </svg>
+            <div class="relative ${ringCls} rounded-full bg-slate-900 overflow-hidden flex items-center justify-center text-sm font-black text-white">
+              ${item && item.photo ? `<img src="${escapeHtml(item.photo)}" class="w-full h-full object-cover" alt="${nameText}" />` : initials}
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-black/40 border border-amber-400/30 text-[10px] font-black text-amber-300 shrink-0">${r.score.toLocaleString()} ${catMeta.unit}</span>
+          <div class="-mt-2 relative z-20 px-3 py-1 rounded-xl border ${plateCls} text-center min-w-[104px] max-w-[140px] shadow-lg">
+            <div class="text-[10px] font-extrabold text-white truncate">${nameText}</div>
+            <div class="text-[10px] font-black text-amber-300 flex items-center justify-center gap-0.5">${th.icon} ${scoreText}</div>
+          </div>
         </div>
-      `).join("")}
+      `;
+    };
+
+    body.innerHTML = `
+      <div class="bg-gradient-to-b ${th.grad} px-3.5 pt-3 pb-4">
+        <!-- Day / Week / Month Pill Switcher -->
+        <div class="grid grid-cols-3 bg-black/45 rounded-full p-1 text-xs font-extrabold mb-3 border border-white/10">
+          ${["day", "week", "month"].map(p => `
+            <button type="button" data-cp-tab="${p}" class="cp-tab-btn py-1.5 rounded-full transition capitalize ${cpPeriod === p ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-200 hover:text-white'}">${p}</button>
+          `).join("")}
+        </div>
+
+        <!-- Winged Top 3 Podium -->
+        <div class="flex flex-col items-center gap-1 pt-1">
+          ${podiumCard(top1, 1)}
+          <div class="w-full grid grid-cols-2 gap-2 -mt-2">
+            ${podiumCard(top2, 2)}
+            ${podiumCard(top3, 3)}
+          </div>
+        </div>
+      </div>
+
+      <!-- Ranks 4+ List -->
+      <div class="p-3 space-y-2 flex-1 bg-[#0c0f17]">
+        ${rows.length === 0 ? `
+          <div class="rounded-2xl bg-[#161b2e] border border-white/10 p-6 text-center space-y-1.5">
+            <div class="text-2xl">${th.icon}</div>
+            <div class="text-xs font-extrabold text-amber-200">No ${th.title} Rankings Yet</div>
+            <p class="text-[11px] text-slate-400">Live rankings appear here as users send gifts, host rooms, and build families.</p>
+          </div>
+        ` : rest.map((r, idx) => `
+          <div class="rounded-2xl bg-[#161b2e] border border-white/5 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-5 text-center text-xs font-black text-slate-300 shrink-0">${idx + 4}</span>
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white text-xs font-black flex items-center justify-center shrink-0 overflow-hidden border border-amber-400/50">
+                ${r.photo ? `<img src="${escapeHtml(r.photo)}" class="w-full h-full object-cover" alt="${escapeHtml(r.name)}" />` : escapeHtml((r.name || "FX").slice(0, 2).toUpperCase())}
+              </div>
+              <span class="text-xs font-extrabold text-white truncate">${escapeHtml(r.name)}</span>
+            </div>
+            <span class="text-xs font-black text-amber-300 flex items-center gap-1 shrink-0">${th.icon} ${formatCompactScore(r.score)}</span>
+          </div>
+        `).join("")}
+      </div>
     `;
+
+    body.querySelectorAll(".cp-tab-btn").forEach(tb => {
+      tb.addEventListener("click", () => {
+        cpPeriod = tb.dataset.cpTab;
+        renderCpRanking();
+      });
+    });
   }
 
   document.getElementById("cp-banner-btn")?.addEventListener("click", () => openRankingModal("couple"));
   document.getElementById("weekly-star-btn")?.addEventListener("click", () => openRankingModal("room"));
+  document.getElementById("family-banner-btn")?.addEventListener("click", () => openRankingModal("family"));
   document.querySelectorAll(".rank-cat-btn").forEach(btn => {
     btn.addEventListener("click", () => openRankingModal(btn.dataset.rankCat));
   });
   document.getElementById("close-cp-ranking-btn")?.addEventListener("click", () => {
     document.getElementById("cp-ranking-modal").classList.add("hidden");
-  });
-  document.querySelectorAll(".cp-tab-btn").forEach(tb => {
-    tb.addEventListener("click", () => {
-      cpPeriod = tb.dataset.cpTab;
-      document.querySelectorAll(".cp-tab-btn").forEach(b => {
-        b.className = b.dataset.cpTab === cpPeriod
-          ? "cp-tab-btn text-gray-950 border-b-2 border-gray-950 pb-1"
-          : "cp-tab-btn text-white/80 hover:text-white pb-1";
-      });
-      renderCpRanking();
-    });
-  });
-  document.getElementById("family-banner-btn").addEventListener("click", () => enterRoom("1011803"));
-  document.getElementById("weekly-star-btn").addEventListener("click", () => {
-    document.querySelector('[data-nav="event"]').click();
   });
 
   document.getElementById("claim-daily-btn").addEventListener("click", () => {
@@ -4204,7 +4662,73 @@
       renderGiftGrid();
     });
   });
+  let luckyAutoTimer = null;
+
+  function updateAutoSendBtnUI() {
+    const btn = document.getElementById("gift-auto-send-btn");
+    if (!btn) return;
+    if (luckyAutoTimer) {
+      btn.textContent = "⏹ Stop Auto";
+      btn.className = "px-2.5 py-1.5 rounded-full bg-rose-500 border border-rose-300 text-white text-[11px] font-black animate-pulse active:scale-95 transition";
+    } else {
+      btn.textContent = "🍀 Auto Send";
+      btn.className = "px-2.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-[11px] font-black active:scale-95 transition";
+    }
+  }
+
+  function stopLuckyAutoSend(reason) {
+    if (luckyAutoTimer) {
+      clearInterval(luckyAutoTimer);
+      luckyAutoTimer = null;
+      updateAutoSendBtnUI();
+      if (reason) logSeatEvent(reason);
+    }
+  }
+
+  function startLuckyAutoSend() {
+    stopLuckyAutoSend();
+    let g = GIFTS.find(x => x.id === selectedGiftId && x.isLucky);
+    if (!g) {
+      activeGiftTab = "lucky";
+      selectedGiftId = 13;
+      document.querySelectorAll(".gift-tab-btn").forEach(b => {
+        const active = b.dataset.giftTab === "lucky";
+        b.className = active ? "gift-tab-btn text-amber-300 border-b-2 border-amber-400 pb-1" : "gift-tab-btn text-slate-300 pb-1";
+      });
+      renderGiftGrid();
+      g = GIFTS.find(x => x.id === selectedGiftId);
+    }
+    const sendOnce = () => {
+      const qty = Number(document.getElementById("gift-qty-select")?.value || 1);
+      const currentGift = GIFTS.find(x => x.id === selectedGiftId && x.isLucky) || GIFTS.find(x => x.isLucky);
+      if (!currentGift) {
+        stopLuckyAutoSend();
+        return;
+      }
+      const ok = sendGift(currentGift.id, qty, true);
+      if (ok === false) {
+        stopLuckyAutoSend("Lucky Auto Send stopped: insufficient coins.");
+      }
+    };
+    sendOnce();
+    luckyAutoTimer = setInterval(sendOnce, 900);
+    updateAutoSendBtnUI();
+  }
+
+  document.getElementById("gift-auto-send-btn")?.addEventListener("click", () => {
+    if (luckyAutoTimer) {
+      stopLuckyAutoSend("Lucky Auto Send stopped.");
+    } else {
+      startLuckyAutoSend();
+    }
+  });
+
+  document.getElementById("close-gift-modal-btn")?.addEventListener("click", () => {
+    stopLuckyAutoSend();
+  });
+
   document.getElementById("gift-send-confirm-btn")?.addEventListener("click", () => {
+    stopLuckyAutoSend();
     const qty = Number(document.getElementById("gift-qty-select")?.value || 1);
     sendGift(selectedGiftId, qty);
   });
@@ -4590,17 +5114,31 @@
 
   // --- ROOM PARTY GAMES ---
   function updateGameBalance() {
-    document.getElementById("game-coin-balance").textContent = seatState.coins;
+    const formatted = Number(seatState.coins || 0).toLocaleString();
+    const slotBal = document.getElementById("game-coin-balance");
+    if (slotBal) slotBal.textContent = formatted;
+    const miniBal = document.getElementById("minigame-coin-balance");
+    if (miniBal) miniBal.textContent = formatted;
   }
 
   document.getElementById("open-game-btn").addEventListener("click", () => {
     updateGameBalance();
     renderGameCenterGrid();
     document.getElementById("inroom-slot-view").classList.add("hidden");
+    document.getElementById("inroom-minigame-view")?.classList.add("hidden");
     document.getElementById("game-center-view").classList.remove("hidden");
     document.getElementById("game-modal").classList.remove("hidden");
     if (window.lucide) lucide.createIcons();
   });
+
+  const MY_GAMES_CATALOG = [
+    { id: "away_sa_tambay", title: "AWAY SA TAMBAY", badge: "⭐ MOBA", emoji: "🥊", bg: "from-orange-500 via-red-700 to-amber-900", players: "Barangay", type: "tambay" },
+    { id: "swertres_3d", title: "SWERTRES 3D", badge: "⭐ PCSO", emoji: "🎱", bg: "from-sky-500 via-blue-700 to-indigo-900", players: "LIVE PHT", type: "swertres", url: "https://nielmanager-creator.github.io/swertes3d/" },
+    { id: "pusoy_royale", title: "PUSOY ROYALE", badge: "⭐ 13-Card", emoji: "🃏", bg: "from-emerald-500 via-teal-700 to-slate-900", players: "PvP / AI", type: "pusoy" },
+    { id: "voice_bingo", title: "VOICE BINGO", badge: "⭐ Jackpot", emoji: "🎯", bg: "from-pink-500 via-fuchsia-700 to-purple-900", players: "₱10K Pot", type: "bingo" },
+    { id: "prestige_fortune_88", title: "FORTUNE 88", badge: "⭐ VIP 88", emoji: "🏮", bg: "from-amber-500 via-red-700 to-yellow-900", players: "3,600 Ways", type: "slot", banner: "FORTUNE 88", symbols: ["8️⃣", "💎", "👑", "🧧", "🪙", "🐉"] },
+    { id: "bayani_legends", title: "BAYANI LEGENDS", badge: "⭐ 5v5", emoji: "⚔️", bg: "from-cyan-500 via-blue-800 to-indigo-950", players: "Maharlika", type: "bayani" }
+  ];
 
   const GAME_CENTER_CATALOG = [
     { id: "hunt_ocean", title: "HUNT OCEAN", banner: "TREASURES", emoji: "🐙", bg: "from-sky-500 via-blue-700 to-indigo-900", players: "516,100", symbols: ["10", "🐡", "🐙", "🐟", "👑", "💎"] },
@@ -4625,6 +5163,21 @@
   let activeSlotGame = GAME_CENTER_CATALOG[0];
 
   function renderGameCenterGrid() {
+    const myGrid = document.getElementById("my-games-grid");
+    if (myGrid) {
+      myGrid.innerHTML = MY_GAMES_CATALOG.map(g => `
+        <button type="button" data-my-game-id="${g.id}" class="launch-my-game-btn relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br ${g.bg} border-2 border-amber-300 shadow-md flex flex-col items-center justify-center p-1.5 active:scale-95 transition">
+          <span class="absolute top-0 left-0 px-1.5 py-0.5 rounded-br-xl bg-amber-400 text-amber-950 text-[8px] font-black shadow">${g.badge}</span>
+          <span class="text-3xl drop-shadow-md mb-1">${g.emoji}</span>
+          <span class="text-[10px] font-black text-white text-center leading-tight drop-shadow uppercase tracking-tight">${g.title}</span>
+          <span class="absolute bottom-1 left-1 px-1.5 py-0.2 rounded-full bg-black/65 text-white text-[8px] font-bold">${g.players}</span>
+        </button>
+      `).join("");
+      myGrid.querySelectorAll(".launch-my-game-btn").forEach(btn => {
+        btn.addEventListener("click", () => launchMyGame(btn.dataset.myGameId));
+      });
+    }
+
     const grid = document.getElementById("game-center-grid");
     if (!grid) return;
     grid.innerHTML = GAME_CENTER_CATALOG.map(g => `
@@ -4640,6 +5193,231 @@
     });
   }
 
+  function rewardGameWin(gameTitle, winCoins) {
+    if (winCoins <= 0) return;
+    seatState.coins += winCoins;
+    saveCoins();
+    renderCoins();
+    updateGameBalance();
+    seatState.chat.push({ sender: "System", text: `🎮 ${profileState.name} won 🪙${winCoins.toLocaleString()} in ${gameTitle}!` });
+    renderChat();
+    if (typeof confetti === "function") confetti({ particleCount: 40, spread: 55, origin: { y: 0.7 } });
+  }
+
+  function launchMyGame(gameId) {
+    const game = MY_GAMES_CATALOG.find(g => g.id === gameId);
+    if (!game) return;
+    if (game.type === "slot") {
+      openInRoomSlot(game.id, game);
+      return;
+    }
+    document.getElementById("game-center-view").classList.add("hidden");
+    document.getElementById("inroom-slot-view").classList.add("hidden");
+    document.getElementById("inroom-minigame-view").classList.remove("hidden");
+    document.getElementById("minigame-title").textContent = `${game.emoji} ${game.title}`;
+    const extLink = document.getElementById("minigame-ext-link");
+    if (extLink) {
+      if (game.url) {
+        extLink.href = game.url;
+        extLink.classList.remove("hidden");
+      } else {
+        extLink.classList.add("hidden");
+      }
+    }
+    updateGameBalance();
+    renderMiniGameStage(game);
+  }
+
+  function renderMiniGameStage(game) {
+    const stage = document.getElementById("minigame-stage");
+    if (!stage) return;
+
+    if (game.type === "swertres") {
+      stage.innerHTML = `
+        <div class="rounded-2xl bg-slate-900/80 border border-sky-400/30 p-3 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-sky-300">PCSO 3D Draw Simulator</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Bet: 🪙500</span>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <input id="sw3d-d1" type="number" min="0" max="9" value="3" class="w-12 h-12 rounded-xl bg-slate-800 border border-sky-400/40 text-center text-xl font-black text-amber-300" />
+            <input id="sw3d-d2" type="number" min="0" max="9" value="8" class="w-12 h-12 rounded-xl bg-slate-800 border border-sky-400/40 text-center text-xl font-black text-amber-300" />
+            <input id="sw3d-d3" type="number" min="0" max="9" value="9" class="w-12 h-12 rounded-xl bg-slate-800 border border-sky-400/40 text-center text-xl font-black text-amber-300" />
+          </div>
+          <div id="sw3d-result" class="text-center text-xs font-bold text-slate-300">Pick 3 digits (0-9). Exact = 50x, Rambolito = 8x, 2-Digit = 2x!</div>
+          <div class="flex gap-2">
+            <button id="sw3d-lucky-btn" type="button" class="flex-1 py-2 rounded-xl bg-slate-700 text-xs font-bold">🎲 Lucky Pick</button>
+            <button id="sw3d-draw-btn" type="button" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-xs font-black">🎱 Draw 3D</button>
+          </div>
+        </div>
+      `;
+      stage.querySelector("#sw3d-lucky-btn").addEventListener("click", () => {
+        stage.querySelector("#sw3d-d1").value = Math.floor(Math.random() * 10);
+        stage.querySelector("#sw3d-d2").value = Math.floor(Math.random() * 10);
+        stage.querySelector("#sw3d-d3").value = Math.floor(Math.random() * 10);
+      });
+      stage.querySelector("#sw3d-draw-btn").addEventListener("click", () => {
+        const bet = 500;
+        if (seatState.coins < bet) {
+          stage.querySelector("#sw3d-result").textContent = "Low Coins — tap + to top up!";
+          return;
+        }
+        seatState.coins -= bet;
+        saveCoins(); renderCoins(); updateGameBalance();
+        const pick = [
+          String(Number(stage.querySelector("#sw3d-d1").value || 0) % 10),
+          String(Number(stage.querySelector("#sw3d-d2").value || 0) % 10),
+          String(Number(stage.querySelector("#sw3d-d3").value || 0) % 10)
+        ];
+        const draw = [
+          String(Math.floor(Math.random() * 10)),
+          String(Math.floor(Math.random() * 10)),
+          String(Math.floor(Math.random() * 10))
+        ];
+        const exact = pick.join("") === draw.join("");
+        const rambol = [...pick].sort().join("") === [...draw].sort().join("");
+        const matches = pick.filter((d, idx) => d === draw[idx]).length;
+        let win = 0;
+        if (exact) win = bet * 50;
+        else if (rambol) win = bet * 8;
+        else if (matches >= 2) win = bet * 2;
+        stage.querySelector("#sw3d-result").innerHTML = `Result: <span class="text-amber-300 font-black">${draw.join(" - ")}</span> · ${win > 0 ? `WON 🪙${win.toLocaleString()}!` : "Try again!"}`;
+        if (win > 0) rewardGameWin(game.title, win);
+      });
+      return;
+    }
+
+    if (game.type === "bingo") {
+      const nums = Array.from({ length: 25 }, (_, i) => i === 12 ? "FREE" : (i * 3 + 1 + Math.floor(Math.random() * 3)));
+      const marked = new Set([12]);
+      stage.innerHTML = `
+        <div class="rounded-2xl bg-slate-900/80 border border-pink-400/30 p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-pink-300">Voice Room Bingo Card</span>
+            <span class="text-[10px] font-bold text-amber-300">Play: 🪙500</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5" id="bingo-card-grid">
+            ${nums.map((n, idx) => `<div data-idx="${idx}" class="h-9 rounded-lg ${idx === 12 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-white'} font-black text-xs flex items-center justify-center border border-white/10">${n}</div>`).join("")}
+          </div>
+          <div id="bingo-status" class="text-center text-xs font-bold text-slate-300">Tap Draw Ball (🪙500) for 10 balls — hit a line or Jackpot!</div>
+          <button id="bingo-draw-btn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-xs font-black">🎯 Buy Card & Draw 10 Balls (🪙500)</button>
+        </div>
+      `;
+      stage.querySelector("#bingo-draw-btn").addEventListener("click", () => {
+        const bet = 500;
+        if (seatState.coins < bet) {
+          stage.querySelector("#bingo-status").textContent = "Low Coins — tap + to top up!";
+          return;
+        }
+        seatState.coins -= bet;
+        saveCoins(); renderCoins(); updateGameBalance();
+        for (let d = 0; d < 10; d++) {
+          const hit = Math.floor(Math.random() * 25);
+          marked.add(hit);
+          const cell = stage.querySelector(`[data-idx="${hit}"]`);
+          if (cell) cell.className = "h-9 rounded-lg bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center border border-amber-200";
+        }
+        const rows = [[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24]];
+        const hasLine = rows.some(r => r.every(idx => marked.has(idx)));
+        const jackpot = Math.random() < 0.08;
+        const win = jackpot ? 5000 : (hasLine ? 1500 : 0);
+        stage.querySelector("#bingo-status").textContent = jackpot ? "🎉 JACKPOT BALL! Won 🪙5,000!" : (hasLine ? "🎯 BINGO LINE! Won 🪙1,500!" : "No line yet — draw again!");
+        if (win > 0) rewardGameWin(game.title, win);
+      });
+      return;
+    }
+
+    if (game.type === "pusoy") {
+      stage.innerHTML = `
+        <div class="rounded-2xl bg-slate-900/80 border border-emerald-400/30 p-3 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-emerald-300">Pusoy Royale 3-Hand Clash</span>
+            <span class="text-[10px] font-bold text-amber-300">Ante: 🪙500</span>
+          </div>
+          <div id="pusoy-hands" class="grid grid-cols-2 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-800/90 border border-white/10">
+              <div class="text-[10px] text-slate-400 uppercase font-bold">Your Hand</div>
+              <div id="pusoy-my-score" class="text-lg font-black text-emerald-300 mt-1">🃏 ?</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-800/90 border border-white/10">
+              <div class="text-[10px] text-slate-400 uppercase font-bold">AI Opponent</div>
+              <div id="pusoy-ai-score" class="text-lg font-black text-rose-300 mt-1">🤖 ?</div>
+            </div>
+          </div>
+          <div id="pusoy-status" class="text-center text-xs font-bold text-slate-300">Deal 13 cards & Auto-Arrange to beat the AI!</div>
+          <button id="pusoy-deal-btn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-xs font-black">🃏 Deal & Auto-Arrange (🪙500)</button>
+        </div>
+      `;
+      stage.querySelector("#pusoy-deal-btn").addEventListener("click", () => {
+        const bet = 500;
+        if (seatState.coins < bet) {
+          stage.querySelector("#pusoy-status").textContent = "Low Coins — tap + to top up!";
+          return;
+        }
+        seatState.coins -= bet;
+        saveCoins(); renderCoins(); updateGameBalance();
+        const ranks = ["High Card", "Pair", "Two Pair", "Three of a Kind", "Straight", "Flush", "Full House", "Four of a Kind"];
+        const myR = Math.floor(Math.random() * ranks.length);
+        const aiR = Math.floor(Math.random() * ranks.length);
+        stage.querySelector("#pusoy-my-score").textContent = ranks[myR];
+        stage.querySelector("#pusoy-ai-score").textContent = ranks[aiR];
+        if (myR > aiR) {
+          const win = myR >= 6 ? 2000 : 1000;
+          stage.querySelector("#pusoy-status").textContent = `🏆 SCOOP WIN! Won 🪙${win.toLocaleString()}!`;
+          rewardGameWin(game.title, win);
+        } else if (myR === aiR) {
+          stage.querySelector("#pusoy-status").textContent = "🤝 Tie! Ante 🪙500 returned.";
+          seatState.coins += bet; saveCoins(); renderCoins(); updateGameBalance();
+        } else {
+          stage.querySelector("#pusoy-status").textContent = "AI won this round — deal again!";
+        }
+      });
+      return;
+    }
+
+    // Away sa Tambay & Bayani Legends Quick Arena
+    const isTambay = game.type === "tambay";
+    const heroes = isTambay
+      ? ["🥊 Adoy (Brawler)", "🔥 Marjon (Street King)", "🏀 Tambay Captain"]
+      : ["⚔️ Lapu-Lapu", "🏹 Urduja", "🌿 Maria Makiling", "⚡ Lam-ang", "🪨 Bernardo Carpio", "🔮 Babaylan"];
+    stage.innerHTML = `
+      <div class="rounded-2xl bg-slate-900/80 border border-amber-400/30 p-3 space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-amber-300">${isTambay ? "Barangay MOBA Arena" : "Maharlika 5v5 Clash"}</span>
+          <span class="text-[10px] font-bold text-sky-300">Entry: 🪙500</span>
+        </div>
+        <select id="arena-hero-select" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-bold text-white">
+          ${heroes.map(h => `<option value="${h}">${h}</option>`).join("")}
+        </select>
+        <div id="arena-status" class="text-center text-xs font-bold text-slate-300">Choose your hero and launch an instant clash!</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="arena-skill-btn" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 text-xs font-black">💥 Battle Clash (🪙500)</button>
+          <button id="arena-ult-btn" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-xs font-black">⚡ Ultimate Push (🪙1,000)</button>
+        </div>
+      </div>
+    `;
+    const runClash = bet => {
+      if (seatState.coins < bet) {
+        stage.querySelector("#arena-status").textContent = "Low Coins — tap + to top up!";
+        return;
+      }
+      seatState.coins -= bet;
+      saveCoins(); renderCoins(); updateGameBalance();
+      const hero = stage.querySelector("#arena-hero-select").value;
+      const victory = Math.random() < 0.52;
+      if (victory) {
+        const mvp = Math.random() < 0.25;
+        const win = mvp ? bet * 3 : bet * 2;
+        stage.querySelector("#arena-status").textContent = `${hero} ${mvp ? "MVP VICTORY!" : "VICTORY!"} Won 🪙${win.toLocaleString()}!`;
+        rewardGameWin(game.title, win);
+      } else {
+        stage.querySelector("#arena-status").textContent = `${hero} fell in battle — push again!`;
+      }
+    };
+    stage.querySelector("#arena-skill-btn").addEventListener("click", () => runClash(500));
+    stage.querySelector("#arena-ult-btn").addEventListener("click", () => runClash(1000));
+  }
+
   function renderSlotReels(symbolsPool) {
     const reels = document.getElementById("slot-reels-grid");
     if (!reels) return;
@@ -4651,9 +5429,10 @@
     reels.innerHTML = cells.join("");
   }
 
-  function openInRoomSlot(gameId) {
-    activeSlotGame = GAME_CENTER_CATALOG.find(g => g.id === gameId) || GAME_CENTER_CATALOG[0];
+  function openInRoomSlot(gameId, customGame) {
+    activeSlotGame = customGame || GAME_CENTER_CATALOG.find(g => g.id === gameId) || GAME_CENTER_CATALOG[0];
     document.getElementById("game-center-view").classList.add("hidden");
+    document.getElementById("inroom-minigame-view")?.classList.add("hidden");
     document.getElementById("inroom-slot-view").classList.remove("hidden");
     document.getElementById("slot-title-banner").textContent = activeSlotGame.banner;
     document.getElementById("slot-win-amount").textContent = "0";
@@ -4672,7 +5451,17 @@
     document.getElementById("game-center-view").classList.remove("hidden");
   });
 
+  document.getElementById("minigame-back-btn")?.addEventListener("click", () => {
+    document.getElementById("inroom-minigame-view")?.classList.add("hidden");
+    document.getElementById("game-center-view").classList.remove("hidden");
+  });
+
   document.getElementById("slot-topup-btn")?.addEventListener("click", () => {
+    document.getElementById("game-modal").classList.add("hidden");
+    document.getElementById("wallet-modal")?.classList.remove("hidden");
+  });
+
+  document.getElementById("minigame-topup-btn")?.addEventListener("click", () => {
     document.getElementById("game-modal").classList.add("hidden");
     document.getElementById("wallet-modal")?.classList.remove("hidden");
   });
