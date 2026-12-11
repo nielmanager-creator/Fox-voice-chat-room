@@ -968,9 +968,10 @@
         <button id="close-wallet-modal-btn" class="text-orange-200 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <div class="grid grid-cols-2 gap-1 bg-black/40 p-1 rounded-xl text-[11px] font-bold">
-        <button type="button" data-wallet-tab="buy" class="wallet-tab-btn py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 font-black">Buy Coins (Sellers)</button>
-        <button type="button" data-wallet-tab="withdraw" class="wallet-tab-btn py-1.5 rounded-lg text-slate-300">💎 Withdraw Dias</button>
+      <div class="grid grid-cols-3 gap-1 bg-black/40 p-1 rounded-xl text-[11px] font-bold">
+        <button type="button" data-wallet-tab="buy" class="wallet-tab-btn py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 font-black">🪙 Buy Coins</button>
+        <button type="button" data-wallet-tab="send" class="wallet-tab-btn py-1.5 rounded-lg text-slate-300">💸 Send Coins</button>
+        <button type="button" data-wallet-tab="withdraw" class="wallet-tab-btn py-1.5 rounded-lg text-slate-300">💎 Withdraw</button>
       </div>
 
       <!-- Seller Profile Preview Card (Shown on Buy / Withdraw Seller selection) -->
@@ -1009,6 +1010,40 @@
             <div id="seller-apply-status" class="hidden text-[11px] font-semibold text-emerald-300"></div>
           </form>
         </div>
+      </div>
+
+      <!-- Tab: Seller Global Send Coins (Any Country) -->
+      <div id="wallet-tab-send" class="hidden space-y-3">
+        <div class="rounded-2xl bg-gradient-to-r from-emerald-500/20 to-teal-500/10 border border-emerald-400/40 p-3 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-black text-emerald-300">🌍 Global Seller Coin Transfer</div>
+            <div class="text-[10px] text-slate-200/80">All Official Sellers can send coins to any user in any country</div>
+          </div>
+          <span id="seller-role-badge" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-[9px] font-black text-amber-300 shrink-0">Checking...</span>
+        </div>
+        <form id="seller-send-coins-form" class="rounded-2xl bg-white/5 border border-white/15 p-3 space-y-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-amber-200 mb-1">Recipient 6-Digit User ID or Email (Any Country)</label>
+            <input id="seller-send-target" type="text" required placeholder="e.g. 389600 or user@gmail.com" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-xs text-white placeholder-slate-400" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-amber-200 mb-1">Recipient Country</label>
+            <select id="seller-send-country" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-amber-200 mb-1">Coin Amount to Send</label>
+            <input id="seller-send-amount" type="number" min="1" required placeholder="e.g. 100000" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-xs text-white placeholder-slate-400" />
+            <div class="grid grid-cols-4 gap-1.5 mt-1.5">
+              <button type="button" data-preset-amt="10000" class="seller-amt-preset py-1 rounded-lg bg-white/10 text-[10px] font-bold text-amber-200">10K</button>
+              <button type="button" data-preset-amt="100000" class="seller-amt-preset py-1 rounded-lg bg-white/10 text-[10px] font-bold text-amber-200">100K</button>
+              <button type="button" data-preset-amt="1000000" class="seller-amt-preset py-1 rounded-lg bg-white/10 text-[10px] font-bold text-amber-200">1M</button>
+              <button type="button" data-preset-amt="10000000" class="seller-amt-preset py-1 rounded-lg bg-white/10 text-[10px] font-bold text-amber-200">10M</button>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-black shadow-lg active:scale-95 transition">💸 Send Coins Globally</button>
+          <div id="seller-send-status" class="hidden text-[11px] font-semibold"></div>
+        </form>
+        <div id="seller-send-history" class="space-y-1.5"></div>
       </div>
 
       <!-- Tab: Withdraw Diamonds -->
@@ -4305,21 +4340,24 @@
   }
 
   function openRankingModal(category = "wealth") {
-    activeRankCategory = category;
+    renderCpRanking(category);
+    document.getElementById("cp-ranking-modal").classList.remove("hidden");
+  }
+
+  function renderCpRanking(category) {
+    if (category) activeRankCategory = category;
+    const body = document.getElementById("cp-ranking-body");
+    if (!body) return;
+
+    // 1. Arrange Category Tabs UI
     document.querySelectorAll(".rank-cat-btn").forEach(b => {
       const on = b.dataset.rankCat === activeRankCategory;
       b.className = on
         ? "rank-cat-btn shrink-0 px-2 py-1 text-white font-black border-b-2 border-amber-400"
         : "rank-cat-btn shrink-0 px-2 py-1 text-slate-400 font-bold hover:text-white";
     });
-    renderCpRanking();
-    document.getElementById("cp-ranking-modal").classList.remove("hidden");
-  }
 
-  function renderCpRanking() {
-    const body = document.getElementById("cp-ranking-body");
-    if (!body) return;
-
+    // 2. Arrange Category Themes
     const themeMap = {
       wealth: { grad: "from-[#451a03] via-[#78350f]/60 to-[#0c0f17]", icon: "🪙", title: "Wealth" },
       charm: { grad: "from-[#500724] via-[#831843]/60 to-[#0c0f17]", icon: "🪙", title: "Charm" },
@@ -4330,13 +4368,15 @@
       couple: { grad: "from-[#4a044e] via-[#86198f]/55 to-[#0c0f17]", icon: "💖", title: "Couple" }
     };
     const th = themeMap[activeRankCategory] || themeMap.wealth;
+    const periodFactor = cpPeriod === "month" ? 1 : cpPeriod === "week" ? 1 : 1;
 
+    // 3. Collect & Arrange All Rankings Inside Ranking Function
     let rows = [];
     const allUsers = typeof getAllVisibleUsers === "function" ? getAllVisibleUsers() : [];
     if (activeRankCategory === "family" || activeRankCategory === "agency") {
       let ags = [];
       try { ags = JSON.parse(localStorage.getItem("esm_agencies") || "[]"); } catch (e) {}
-      rows = ags.map(a => ({ name: a.name, photo: "", score: Number(a.score || 0) }));
+      rows = ags.map(a => ({ name: a.name, photo: "", score: Math.floor(Number(a.score || 0) * periodFactor) }));
     } else if (activeRankCategory === "host") {
       let hosts = [];
       try { hosts = JSON.parse(localStorage.getItem("esm_hosts") || "[]"); } catch (e) {}
@@ -4380,6 +4420,7 @@
     const top3 = rows[2] || null;
     const rest = rows.slice(3);
 
+    // 4. Arrange Top 3 Winged Podium + Ranks 4+ List
     const podiumCard = (item, rank) => {
       const is1 = rank === 1;
       const is2 = rank === 2;
@@ -4422,14 +4463,11 @@
 
     body.innerHTML = `
       <div class="bg-gradient-to-b ${th.grad} px-3.5 pt-3 pb-4">
-        <!-- Day / Week / Month Pill Switcher -->
         <div class="grid grid-cols-3 bg-black/45 rounded-full p-1 text-xs font-extrabold mb-3 border border-white/10">
           ${["day", "week", "month"].map(p => `
             <button type="button" data-cp-tab="${p}" class="cp-tab-btn py-1.5 rounded-full transition capitalize ${cpPeriod === p ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-200 hover:text-white'}">${p}</button>
           `).join("")}
         </div>
-
-        <!-- Winged Top 3 Podium -->
         <div class="flex flex-col items-center gap-1 pt-1">
           ${podiumCard(top1, 1)}
           <div class="w-full grid grid-cols-2 gap-2 -mt-2">
@@ -4439,7 +4477,6 @@
         </div>
       </div>
 
-      <!-- Ranks 4+ List -->
       <div class="p-3 space-y-2 flex-1 bg-[#0c0f17]">
         ${rows.length === 0 ? `
           <div class="rounded-2xl bg-[#161b2e] border border-white/10 p-6 text-center space-y-1.5">
@@ -4462,10 +4499,11 @@
       </div>
     `;
 
+    // 5. Wire Period & Category Switching Inside Ranking Function
     body.querySelectorAll(".cp-tab-btn").forEach(tb => {
       tb.addEventListener("click", () => {
         cpPeriod = tb.dataset.cpTab;
-        renderCpRanking();
+        renderCpRanking(activeRankCategory);
       });
     });
   }
@@ -4474,7 +4512,7 @@
   document.getElementById("weekly-star-btn")?.addEventListener("click", () => openRankingModal("room"));
   document.getElementById("family-banner-btn")?.addEventListener("click", () => openRankingModal("family"));
   document.querySelectorAll(".rank-cat-btn").forEach(btn => {
-    btn.addEventListener("click", () => openRankingModal(btn.dataset.rankCat));
+    btn.addEventListener("click", () => renderCpRanking(btn.dataset.rankCat));
   });
   document.getElementById("close-cp-ranking-btn")?.addEventListener("click", () => {
     document.getElementById("cp-ranking-modal").classList.add("hidden");
@@ -4758,16 +4796,56 @@
     card.classList.remove("hidden");
   }
 
+  function isCurrentUserOfficialSeller() {
+    if ((profileState.email || "").trim().toLowerCase() === ADMIN_EMAIL) return true;
+    let sellers = [];
+    try { sellers = JSON.parse(localStorage.getItem("esm_coin_sellers") || "[]"); } catch (e) {}
+    return sellers.some(s => (s.uid && s.uid === profileState.userId) || (s.email && s.email.toLowerCase() === (profileState.email || "").toLowerCase()));
+  }
+
+  function renderSellerSendTab() {
+    const badge = document.getElementById("seller-role-badge");
+    const isSeller = isCurrentUserOfficialSeller();
+    if (badge) {
+      badge.textContent = isSeller ? "✓ Verified Seller" : "Apply as Seller First";
+      badge.className = isSeller
+        ? "px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-[9px] font-black text-emerald-200 shrink-0"
+        : "px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-[9px] font-black text-rose-200 shrink-0";
+    }
+    const cSel = document.getElementById("seller-send-country");
+    if (cSel && cSel.options.length === 0) {
+      const refSel = document.getElementById("coin-seller-country-select");
+      const opts = refSel ? Array.from(refSel.options).map(o => o.value).filter(v => v !== "ALL") : ["Philippines"];
+      cSel.innerHTML = `<option value="Any Country" class="bg-[#140d1c]">🌍 Any Country (Global)</option>` +
+        opts.map(c => `<option value="${escapeHtml(c)}" class="bg-[#140d1c]">${escapeHtml(c)}</option>`).join("");
+    }
+    const histEl = document.getElementById("seller-send-history");
+    if (histEl) {
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem("esm_seller_transfers") || "[]"); } catch (e) {}
+      histEl.innerHTML = hist.slice(0, 5).map(h => `
+        <div class="rounded-xl bg-white/5 border border-white/10 px-2.5 py-1.5 flex items-center justify-between text-[10px]">
+          <span class="text-slate-200 truncate">To <strong>${escapeHtml(h.target)}</strong> (${escapeHtml(h.country)})</span>
+          <span class="font-black text-amber-300 shrink-0">🪙${Number(h.amount).toLocaleString()}</span>
+        </div>
+      `).join("");
+    }
+  }
+
   function setWalletTab(tab) {
-    document.getElementById("wallet-tab-buy")?.classList.toggle("hidden", tab !== "buy");
-    document.getElementById("wallet-tab-withdraw")?.classList.toggle("hidden", tab !== "withdraw");
+    const activeTab = ["buy", "send", "withdraw"].includes(tab) ? tab : "buy";
+    document.getElementById("wallet-tab-buy")?.classList.toggle("hidden", activeTab !== "buy");
+    document.getElementById("wallet-tab-send")?.classList.toggle("hidden", activeTab !== "send");
+    document.getElementById("wallet-tab-withdraw")?.classList.toggle("hidden", activeTab !== "withdraw");
     document.querySelectorAll(".wallet-tab-btn").forEach(b => {
-      const on = b.dataset.walletTab === tab;
-      b.className = on
-        ? "wallet-tab-btn py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 font-black"
-        : "wallet-tab-btn py-1.5 rounded-lg text-slate-300";
+      const active = b.dataset.walletTab === activeTab;
+      b.className = active
+        ? "wallet-tab-btn py-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 font-black"
+        : "wallet-tab-btn py-1.5 rounded-full text-orange-200";
     });
-    if (tab === "withdraw") renderWithdrawTab();
+    if (activeTab === "buy") renderCoinSellersByCountry();
+    else if (activeTab === "send") renderSellerSendTab();
+    else renderWithdrawTab();
   }
 
   function renderWithdrawTab() {
@@ -6554,14 +6632,87 @@
     loginWithRecord(rec);
   });
 
+  document.querySelectorAll(".seller-amt-preset").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const amtEl = document.getElementById("seller-send-amount");
+      if (amtEl) amtEl.value = btn.dataset.presetAmt || "10000";
+    });
+  });
+
+  document.getElementById("seller-send-coins-form")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    const target = (document.getElementById("seller-send-target")?.value || "").trim();
+    const country = document.getElementById("seller-send-country")?.value || "Any Country";
+    const amount = Math.floor(Number(document.getElementById("seller-send-amount")?.value || 0));
+    const stEl = document.getElementById("seller-send-status");
+    const showSendSt = (msg, ok) => {
+      if (!stEl) return;
+      stEl.textContent = msg;
+      stEl.className = `text-[11px] font-semibold ${ok ? "text-emerald-300" : "text-rose-400"}`;
+      stEl.classList.remove("hidden");
+    };
+    if (!isCurrentUserOfficialSeller()) {
+      return showSendSt("Only Official Coin Sellers or Admin can send coins. Apply in Buy Coins tab first.", false);
+    }
+    if (!target || amount <= 0) return showSendSt("Enter a valid User ID or Email and coin amount.", false);
+    if (seatState.coins < amount) return showSendSt("Insufficient coin balance to send.", false);
+
+    if (getBackendUrl() && getAuthToken()) {
+      try {
+        const res = await apiFetch("/api/seller/transfer-coins", {
+          method: "POST",
+          body: JSON.stringify({ target, amount, country })
+        });
+        if (res && res.ok) {
+          seatState.coins = Number(res.senderCoins);
+          saveCoins(); renderCoins();
+          const hist = JSON.parse(localStorage.getItem("esm_seller_transfers") || "[]");
+          hist.unshift({ target: res.recipient?.name || target, country, amount, at: Date.now() });
+          localStorage.setItem("esm_seller_transfers", JSON.stringify(hist.slice(0, 20)));
+          renderSellerSendTab();
+          document.getElementById("seller-send-target").value = "";
+          document.getElementById("seller-send-amount").value = "";
+          return showSendSt(`Sent 🪙${amount.toLocaleString()} to ${res.recipient?.name || target} (${country})!`, true);
+        }
+      } catch (err) {
+        return showSendSt(err.message || "Transfer failed", false);
+      }
+    }
+
+    // Local registry fallback
+    const reg = getAccountsRegistry();
+    const rec = reg["id_" + target] || reg["em_" + target.toLowerCase()];
+    if (!rec) return showSendSt("Recipient user not found in local or server registry.", false);
+    seatState.coins -= amount;
+    rec.coins = (Number(rec.coins) || 0) + amount;
+    saveAccountRecord(rec);
+    saveCoins(); renderCoins();
+    const hist = JSON.parse(localStorage.getItem("esm_seller_transfers") || "[]");
+    hist.unshift({ target: rec.name || target, country, amount, at: Date.now() });
+    localStorage.setItem("esm_seller_transfers", JSON.stringify(hist.slice(0, 20)));
+    renderSellerSendTab();
+    document.getElementById("seller-send-target").value = "";
+    document.getElementById("seller-send-amount").value = "";
+    showSendSt(`Sent 🪙${amount.toLocaleString()} to ${rec.name || target} (${country})!`, true);
+  });
+
   // Country Coin Sellers Renderer (NO SAMPLE SELLERS)
   function renderCoinSellersByCountry() {
-    const country = document.getElementById("coin-seller-country-select")?.value || "Philippines";
+    const selEl = document.getElementById("coin-seller-country-select");
+    if (selEl && !Array.from(selEl.options).some(o => o.value === "ALL")) {
+      const allOpt = document.createElement("option");
+      allOpt.value = "ALL";
+      allOpt.textContent = "🌍 All Countries (Global Sellers)";
+      allOpt.className = "bg-[#140d1c]";
+      selEl.insertBefore(allOpt, selEl.firstChild);
+      selEl.value = "ALL";
+    }
+    const country = selEl?.value || "ALL";
     const listEl = document.getElementById("coin-sellers-list");
     if (!listEl) return;
     let sellers = [];
     try { sellers = JSON.parse(localStorage.getItem("esm_coin_sellers") || "[]"); } catch (e) {}
-    const filtered = sellers.filter(s => s.country === country);
+    const filtered = country === "ALL" ? sellers : sellers.filter(s => s.country === country || s.country === "ALL" || s.country === "All Countries");
     if (filtered.length === 0) {
       listEl.innerHTML = `<div class="rounded-2xl bg-white/5 border border-white/10 p-4 text-center text-xs text-purple-200/80">No official coin sellers listed for <strong>${escapeHtml(country)}</strong> yet.</div>`;
       return;
