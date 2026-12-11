@@ -1784,8 +1784,8 @@
           <input id="google-signup-email" type="email" required placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-200 mb-1">Display Name</label>
-          <input id="google-signup-name" type="text" required maxlength="24" placeholder="Enter your nickname" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
+          <label class="block text-[11px] font-bold text-slate-200 mb-1">Display Name <span class="text-slate-400 font-normal">(optional if returning)</span></label>
+          <input id="google-signup-name" type="text" maxlength="24" placeholder="Enter your nickname" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-200 mb-1">Account Password (Security)</label>
@@ -3197,6 +3197,7 @@
     if (frame) frame.src = "";
     setMicMode("party");
   });
+  }
 
   document.getElementById("filter-couple-btn")?.addEventListener("click", () => {
     enterRoom("880001");
@@ -5607,19 +5608,20 @@
     }
   }
 
+  // Pre-wake Render backend on splash load so login is fast
+  try {
+    if (getBackendUrl()) fetch(getBackendUrl() + "/api/health").catch(() => {});
+  } catch (e) {}
+
   document.getElementById("google-signup-form")?.addEventListener("submit", async e => {
     e.preventDefault();
     const email = document.getElementById("google-signup-email").value.trim().toLowerCase();
-    const name = document.getElementById("google-signup-name").value.trim();
+    const rawName = document.getElementById("google-signup-name").value.trim();
     const password = (document.getElementById("google-signup-password")?.value || "");
     const errEl = document.getElementById("google-signup-error");
+    const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       errEl.textContent = "Please enter a valid Gmail address.";
-      errEl.classList.remove("hidden");
-      return;
-    }
-    if (!name) {
-      errEl.textContent = "Please enter your display name.";
       errEl.classList.remove("hidden");
       return;
     }
@@ -5629,63 +5631,75 @@
       return;
     }
     errEl.classList.add("hidden");
+    const reg = getAccountsRegistry();
+    const existing = reg["em_" + email];
+    const name = rawName || existing?.name || email.split("@")[0];
     const pwDigest = await hashPasswordClient(password);
 
-    if (getBackendUrl()) {
-      try {
-        const res = await apiFetch("/api/auth/google", {
-          method: "POST",
-          timeoutMs: 45000,
-          body: JSON.stringify({ email, name, password })
-        });
-        if (res && res.user) {
-          if (res.token) setAuthToken(res.token);
-          const syncedRec = { ...res.user, passwordDigest: pwDigest };
-          saveAccountRecord(syncedRec);
-          document.getElementById("google-signup-modal").classList.add("hidden");
-          loginWithRecord(syncedRec);
-          return;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+    }
+    try {
+      if (getBackendUrl()) {
+        try {
+          const res = await apiFetch("/api/auth/google", {
+            method: "POST",
+            timeoutMs: 8000,
+            body: JSON.stringify({ email, name, password })
+          });
+          if (res && res.user) {
+            if (res.token) setAuthToken(res.token);
+            const syncedRec = { ...res.user, passwordDigest: pwDigest };
+            saveAccountRecord(syncedRec);
+            document.getElementById("google-signup-modal").classList.add("hidden");
+            loginWithRecord(syncedRec);
+            return;
+          }
+        } catch (err) {
+          if (err && /incorrect password|invalid|unauthorized/i.test(err.message || "")) {
+            errEl.textContent = err.message;
+            errEl.classList.remove("hidden");
+            return;
+          }
         }
-      } catch (err) {
-        if (err && /password|invalid|unauthorized|required/i.test(err.message || "")) {
-          errEl.textContent = err.message;
+      }
+
+      if (existing && /^\d{6}$/.test(existing.userId)) {
+        if (existing.passwordDigest && existing.passwordDigest !== pwDigest && existing.password !== password) {
+          errEl.textContent = "Incorrect password for this Gmail account.";
           errEl.classList.remove("hidden");
           return;
         }
-      }
-    }
-
-    const reg = getAccountsRegistry();
-    const existing = reg["em_" + email];
-    if (existing && /^\d{6}$/.test(existing.userId)) {
-      if (existing.passwordDigest && existing.passwordDigest !== pwDigest) {
-        errEl.textContent = "Incorrect password for this Gmail account.";
-        errEl.classList.remove("hidden");
+        if (!existing.passwordDigest) {
+          existing.passwordDigest = pwDigest;
+          saveAccountRecord(existing);
+        }
+        document.getElementById("google-signup-modal").classList.add("hidden");
+        loginWithRecord(existing);
         return;
       }
-      if (!existing.passwordDigest) {
-        existing.passwordDigest = pwDigest;
-        saveAccountRecord(existing);
-      }
+      const rec = {
+        userId: generateUnique6DigitId(),
+        email,
+        name,
+        tag: "Member",
+        provider: "google",
+        passwordDigest: pwDigest,
+        coins: 0,
+        frame: "",
+        photo: "",
+        createdAt: Date.now()
+      };
+      saveAccountRecord(rec);
       document.getElementById("google-signup-modal").classList.add("hidden");
-      loginWithRecord(existing);
-      return;
+      loginWithRecord(rec);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Secure Sign In / Create Account";
+      }
     }
-    const rec = {
-      userId: generateUnique6DigitId(),
-      email,
-      name,
-      tag: "Member",
-      provider: "google",
-      passwordDigest: pwDigest,
-      coins: 0,
-      frame: "",
-      photo: "",
-      createdAt: Date.now()
-    };
-    saveAccountRecord(rec);
-    document.getElementById("google-signup-modal").classList.add("hidden");
-    loginWithRecord(rec);
   });
 
   const DEFAULT_GOOGLE_CLIENT_ID = "";
@@ -6467,7 +6481,7 @@
   });
   document.getElementById("email-tab-login")?.addEventListener("click", () => setEmailAuthMode("login"));
   document.getElementById("email-tab-signup")?.addEventListener("click", () => setEmailAuthMode("signup"));
-  document.getElementById("email-auth-form")?.addEventListener("submit", e => {
+  document.getElementById("email-auth-form")?.addEventListener("submit", async e => {
     e.preventDefault();
     const email = document.getElementById("email-auth-email").value.trim().toLowerCase();
     const pass = document.getElementById("email-auth-pass").value;
@@ -6475,21 +6489,39 @@
     const errEl = document.getElementById("email-auth-error");
     const reg = getAccountsRegistry();
     const existing = reg["em_" + email];
+    const pwDigest = await hashPasswordClient(pass);
     if (emailAuthMode === "signup") {
       if (!name) { errEl.textContent = "Please enter a display name."; errEl.classList.remove("hidden"); return; }
       if (existing) { errEl.textContent = "Email already registered. Switch to Log In."; errEl.classList.remove("hidden"); return; }
-      const rec = { userId: generateUnique6DigitId(), email, password: pass, name, tag: "Member", provider: "email", coins: 0, frame: "", photo: "" };
+      const rec = { userId: generateUnique6DigitId(), email, password: pass, passwordDigest: pwDigest, name, tag: "Member", provider: "email", coins: 0, frame: "", photo: "" };
       saveAccountRecord(rec);
       document.getElementById("email-auth-modal").classList.add("hidden");
       loginWithRecord(rec);
     } else {
-      if (!existing || existing.password !== pass) {
-        errEl.textContent = "Invalid email or password.";
-        errEl.classList.remove("hidden");
+      if (existing && (existing.password === pass || existing.passwordDigest === pwDigest)) {
+        document.getElementById("email-auth-modal").classList.add("hidden");
+        loginWithRecord(existing);
         return;
       }
-      document.getElementById("email-auth-modal").classList.add("hidden");
-      loginWithRecord(existing);
+      if (getBackendUrl() && pass.length >= 6) {
+        try {
+          const res = await apiFetch("/api/auth/google", {
+            method: "POST",
+            timeoutMs: 8000,
+            body: JSON.stringify({ email, name: email.split("@")[0], password: pass })
+          });
+          if (res && res.user) {
+            if (res.token) setAuthToken(res.token);
+            const syncedRec = { ...res.user, passwordDigest: pwDigest };
+            saveAccountRecord(syncedRec);
+            document.getElementById("email-auth-modal").classList.add("hidden");
+            loginWithRecord(syncedRec);
+            return;
+          }
+        } catch (err) {}
+      }
+      errEl.textContent = "Invalid email or password.";
+      errEl.classList.remove("hidden");
     }
   });
 
@@ -6505,14 +6537,15 @@
   document.getElementById("close-account-login-btn")?.addEventListener("click", () => {
     document.getElementById("account-login-modal").classList.add("hidden");
   });
-  document.getElementById("account-login-form")?.addEventListener("submit", e => {
+  document.getElementById("account-login-form")?.addEventListener("submit", async e => {
     e.preventDefault();
     const uid = document.getElementById("acct-login-id").value.trim();
     const pass = document.getElementById("acct-login-pass").value;
     const errEl = document.getElementById("acct-login-error");
     const reg = getAccountsRegistry();
     const rec = reg["id_" + uid];
-    if (!rec || rec.password !== pass) {
+    const pwDigest = await hashPasswordClient(pass);
+    if (!rec || (rec.password !== pass && rec.passwordDigest !== pwDigest)) {
       errEl.textContent = "Invalid 6-digit User ID or password.";
       errEl.classList.remove("hidden");
       return;
